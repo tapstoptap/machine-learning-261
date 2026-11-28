@@ -1,0 +1,83 @@
+{
+  "config": {
+    "seed": 42,
+    "cv": 5,
+    "data": {
+      "test_size": 0.2,
+      "train_size": null,
+      "path": "D:\\261\\ML\\BTL\\bank+marketing\\bank-additional\\bank-additional\\bank-additional-full.csv"
+    },
+    "imputer": {
+      "num": "median",
+      "cat": "most_frequent"
+    },
+    "preprocessing": {
+      "unknown": "impute",
+      "pdays_flag": true
+    },
+    "scaler": {
+      "type": "minmax",
+      "feature_range": [
+        0,
+        1
+      ]
+    },
+    "pca": {
+      "variance": null
+    },
+    "model": {
+      "type": "rf",
+      "class_weight": "balanced",
+      "params": {
+        "max_depth": [
+          16
+        ]
+      }
+    }
+  },
+  "files": {
+    "X_train.npy": {
+      "shape": [
+        32942,
+        57
+      ],
+      "bytes": 7510904
+    },
+    "y_train.npy": {
+      "shape": [
+        32942
+      ],
+      "bytes": 263664
+    },
+    "row_ids_train.npy": {
+      "shape": [
+        32942
+      ],
+      "bytes": 263664
+    },
+    "X_test.npy": {
+      "shape": [
+        8234,
+        57
+      ],
+      "bytes": 1877480
+    },
+    "y_test.npy": {
+      "shape": [
+        8234
+      ],
+      "bytes": 66000
+    },
+    "row_ids_test.npy": {
+      "shape": [
+        8234
+      ],
+      "bytes": 66000
+    }
+  },
+  "fit_split": "train only",
+  "target": {
+    "no": 0,
+    "yes": 1
+  }
+}

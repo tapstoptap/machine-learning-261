@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "mode": "local code-cell execution; reuse completed full-data experiment artifacts",
+  "experiment_rerun": false,
+  "fresh_colab_verified": false,
+  "elapsed_s": 44.39402300000074,
+  "code_cells": 11,
+  "template_source": "notebooks/_template.ipynb",
+  "task": "tabular",
+  "repo_ref": "t1/khanh-bank-marketing",
+  "subsample": null,
+  "note": "All T1 code cells executed; source keeps RUN_EXPERIMENTS=True. Core full-data experiments already completed separately."
+}

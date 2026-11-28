@@ -1,0 +1,2 @@
+mean_fit_time,std_fit_time,mean_score_time,std_score_time,param_model__max_depth,params,split0_test_score,split1_test_score,split2_test_score,split3_test_score,split4_test_score,mean_test_score,std_test_score,rank_test_score
+1.684300422668457,0.16162268537701513,0.07780704498291016,0.0076918146990389916,16,{'model__max_depth': 16},0.6626438622942581,0.6540253328559119,0.6582571213824193,0.6596762334567212,0.6615769916119779,0.6592359083202577,0.003013198567396566,1

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "task": "demo",
+  "template_unchanged": true,
+  "template_sha256": "043efccee866990bd4d6a4871288a8aec3a27468e74e6c12eeb921053b3702ea",
+  "mode": "local code-cell execution; original sources unmodified; headless matplotlib Agg; CPU cap 2",
+  "elapsed_s": 16.05812220000007,
+  "real_colab": false
+}

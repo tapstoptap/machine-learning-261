@@ -1,0 +1,2 @@
+model,accuracy,precision_macro,recall_macro,f1_macro,precision_weighted,recall_weighted,f1_weighted
+training-majority baseline,0.8872965751760991,0.44364828758804953,0.5,0.47014157014157015,0.7872952123192348,0.8872965751760991,0.834310010069058

@@ -1,0 +1,99 @@
+{
+  "python": "3.13.12",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "sklearn": "1.9.1",
+  "elapsed_s": 628.7421197999997,
+  "n_jobs": 1,
+  "selected_config_id": 12,
+  "audit": {
+    "raw_rows": 41188,
+    "raw_columns": 21,
+    "exact_duplicates": 12,
+    "duplicates_without_duration": 1784,
+    "conflicting_predictor_rows_retained": 542,
+    "unknown_rows": 10700,
+    "pdays_999": 39673,
+    "train_rows": 32942,
+    "test_rows": 8234,
+    "train_positive_share": 0.11265254082933641
+  },
+  "config": {
+    "seed": 42,
+    "cv": 5,
+    "data": {
+      "test_size": 0.2,
+      "train_size": null,
+      "path": "D:\\261\\ML\\BTL\\bank+marketing\\bank-additional\\bank-additional\\bank-additional-full.csv"
+    },
+    "imputer": {
+      "num": "median",
+      "cat": "most_frequent"
+    },
+    "preprocessing": {
+      "unknown": "impute",
+      "pdays_flag": true
+    },
+    "scaler": {
+      "type": "standard"
+    },
+    "pca": {
+      "variance": null
+    },
+    "model": {
+      "type": "lr"
+    },
+    "grid": {
+      "scaler": [
+        {
+          "type": "standard"
+        },
+        {
+          "type": "minmax",
+          "feature_range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "pca.variance": [
+        null,
+        0.9,
+        0.95
+      ],
+      "model": [
+        {
+          "type": "lr",
+          "class_weight": "balanced",
+          "params": {
+            "C": [
+              0.1,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "svm",
+          "class_weight": "balanced",
+          "params": {
+            "C": [
+              0.1,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "rf",
+          "class_weight": "balanced",
+          "params": {
+            "max_depth": [
+              8,
+              16
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "validation_environment": "local; Colab verification pending"
+}

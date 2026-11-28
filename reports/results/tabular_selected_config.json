@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "cv": 5,
+  "data": {
+    "test_size": 0.2,
+    "train_size": null,
+    "path": "D:\\261\\ML\\BTL\\bank+marketing\\bank-additional\\bank-additional\\bank-additional-full.csv"
+  },
+  "imputer": {
+    "num": "median",
+    "cat": "most_frequent"
+  },
+  "preprocessing": {
+    "unknown": "impute",
+    "pdays_flag": true
+  },
+  "scaler": {
+    "type": "minmax",
+    "feature_range": [
+      0,
+      1
+    ]
+  },
+  "pca": {
+    "variance": null
+  },
+  "model": {
+    "type": "rf",
+    "class_weight": "balanced",
+    "params": {
+      "max_depth": [
+        16
+      ]
+    }
+  }
+}

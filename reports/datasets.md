@@ -8,7 +8,13 @@ Figures below were checked on the downloaded files, except where marked "unverif
 
 ## T1 Tabular — owner: Khanh
 
-**Draft: UCI Bank Marketing**, `bank-additional/bank-additional-full.csv`
+**Keep: UCI Bank Marketing**, `bank-additional/bank-additional-full.csv`
+
+Khanh's implementation retains this dataset: missing codes and mixed input types
+meet T1 requirements; the imbalanced target supports macro-F1 and class-weighting
+analysis. The public nested-zip download and full local run were checked.
+**Fresh Colab verification remains pending after the branch is pushed**; this is
+not a claim that the team's Colab confirmation step has been completed.
 - Link: https://archive.ics.uci.edu/static/public/222/bank+marketing.zip (the CSV is inside the nested `bank-additional.zip`, separator `;`)
 - 41,188 rows, 10 numeric and 10 categorical input columns, binary target `y` (36,548 `no` / 4,640 `yes`)
 
@@ -20,6 +26,10 @@ Figures below were checked on the downloaded files, except where marked "unverif
 - Drop `duration`: it is only known after the call, so it leaks the target.
 - No numeric column has NaN. `pdays = 999` means "not previously contacted" (39,673 rows, 96%), so add a flag and do not treat 999 as a real number.
 - 12 duplicate rows.
+- After excluding `duration`, identical input vectors can occur with different
+  targets. Remove only the 12 exact raw duplicates; retain remaining observations
+  and group identical usable inputs in the approximately 80/20 train/test split
+  and 5-fold CV (seed 42), preventing input-vector overlap between partitions.
 - RBF SVM on about 33k training rows with CV may exceed 30 minutes. Limit its grid, use a linear SVM, or subsample and say so.
 
 **Preprocessing ideas:** `unknown` as its own category vs imputed (config switch); the `pdays` flag; class weighting on/off.
