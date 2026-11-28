@@ -1,0 +1,29 @@
+# Frozen MiniLM embedding extraction and classification settings for AG News (T2-04).
+# Combine with configs/text.yaml via modules.text.embeddings.merge_text_config().
+
+embeddings:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 64
+  device: auto
+  max_seq_length: 256
+  normalize_embeddings: false
+  dtype: float32
+  feature_task: text
+  feature_prefix: ag_news_minilm
+  smoke_prefix: ag_news_minilm_smoke
+
+model:
+  type: lr
+  params:
+    C: [0.1, 1.0, 10.0]
+
+# Experiment grid for modules.common.config.expand_grid():
+# Classifiers reload the persisted float32 .npy embeddings and share 5-fold CV (seed=42).
+grid:
+  model:
+    - type: lr
+      params:
+        C: [0.1, 1.0, 10.0]
+    - type: svm
+      params:
+        C: [0.1, 1.0, 10.0]
