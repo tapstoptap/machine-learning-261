@@ -219,3 +219,6 @@ __marimo__/
 
 # Assignment handout (kept out of the public repo)
 MLAssignment_ELv2.pdf
+
+# Downloaded datasets and large feature files
+/data/

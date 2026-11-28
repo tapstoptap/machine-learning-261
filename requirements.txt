@@ -1,0 +1,2 @@
+# Colab already ships numpy, pandas, scikit-learn, matplotlib, PyYAML and torch.
+# List only extra libraries here, each pinned to an exact version.
