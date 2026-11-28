@@ -1,7 +1,7 @@
 # T1 — Bank Marketing: pre-call deposit subscription prediction
 
-Owner: Khanh (@KhanhQuoc2926). This section is intended for the team's combined
-PDF report, assembled by Phuc. Results below come from the local full-data run;
+This section is intended for the team's combined PDF report.
+Results below come from the local full-data run;
 a fresh Google Colab execution and peer review remain pending.
 
 Template alignment: the unchanged `_template.ipynb` demo was executed locally
