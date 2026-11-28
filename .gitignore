@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Assignment handout (kept out of the public repo)
+MLAssignment_ELv2.pdf
