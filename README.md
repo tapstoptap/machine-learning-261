@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | Course | Machine Learning |
-| Course code | TBD |
+| Course code | CO3117 |
 | Semester | Semester I, Academic Year 2026–2027 |
 | University | Ho Chi Minh City University of Technology, VNU-HCM, Faculty of Computer Science and Engineering |
 | Instructor | Dr. Truong Vinh Lan |
@@ -30,9 +30,9 @@ Each notebook installs any extra libraries, downloads its data from a public lin
 
 | Task | Dataset | Notebook | Colab link |
 |---|---|---|---|
-| T1 Tabular | TBD | TBD | TBD |
-| T2 Text | TBD | TBD | TBD |
-| T3 Image | TBD | TBD | TBD |
+| T1 Tabular | UCI Bank Marketing (draft) | TBD | TBD |
+| T2 Text | AG News (draft) | TBD | TBD |
+| T3 Image | EuroSAT RGB (draft) | TBD | TBD |
 
 ## Project structure
 ```

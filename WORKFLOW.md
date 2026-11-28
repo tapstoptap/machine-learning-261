@@ -1,8 +1,8 @@
 # WORKFLOW — ML Assignment (Semester I, 2026–2027)
 
-> **Version 1.0 (28 Nov 2026).** Deadline: **Mon 30 Nov 2026**, internal deadline **12:00** (GMT+7). All times below are GMT+7.
+> **Version 1.0 (28 Nov 2026).** Submission deadline: **Mon 30 Nov 2026, 23:59:00** (GMT+7). Internal target: **12:00** the same day. All times below are GMT+7.
 
-Members: **Phuc** (lead), **Khanh**, **Quang**, **Minh**. The instructor approved a group of 4 (the handout says 2–3).
+Members: **Phuc** (lead), **Khanh**, **Quang**, **Minh**. The instructor approved a group of 4 (the handout says 2–3). Course code: **CO3117**.
 
 ---
 
@@ -26,7 +26,7 @@ Members: **Phuc** (lead), **Khanh**, **Quang**, **Minh**. The instructor approve
 
 **Grading:** Traditional pipeline 40% · Analysis & experiments 25% · Report 20% · Deliverables 10% · Collaboration 5% · (+5% DL, +5% GitHub)
 
-> ⚠️ **Individual grade = Group grade × Contribution %.** The workload has to be balanced and documented, so every task has a named owner. How the percentage is read is an open question (§9). If there is no clear answer, we use the common reading where each full contributor is 100%. Percentages must reflect real work.
+> ⚠️ **Individual grade = Group grade × Contribution %.** Contribution is **100% for each of the 4 members**. The workload stays balanced and documented, so every task has a named owner.
 
 ---
 
@@ -45,16 +45,17 @@ Each task has a **minimum** (must ship) and a **full** version. Build the minimu
 NB runs only on non-negative features (TF-IDF / BoW).
 
 **Dataset rules**
-- A different dataset for each task, not duplicating another group's. Justify each choice in the report.
+- A different dataset for each task. Justify each choice in the report.
+- Per the instructor, the dataset is the team's choice and may match another team's. The **preprocessing must be solid and must not duplicate another team's**.
 - T1 needs **missing values** and **categorical columns**. T2 needs several classes or topics. T3 needs enough images and diversity at a size Colab can handle. All must be large enough to matter.
 - A **direct public download link** with no API key.
-- The owner verifies the download in Colab first, then posts the choice to the instructor or class channel (the handout requires confirmation for T3 and discussion for T1/T2).
+- The owner verifies the download in Colab, then keeps or swaps the draft choice in [`reports/datasets.md`](reports/datasets.md).
 - Each notebook runs in **≤30 min** on free Colab; subsample if needed and say so in the report.
 
-**Candidates (not yet chosen)**
-- T1: UCI Bank Marketing or UCI Adult. Prefer the one less likely to duplicate another group.
-- T2: AG News (4 classes, subsample to ~20k) or 20 Newsgroups
-- T3: EuroSAT or Oxford-IIIT Pet
+**Draft choices** (owners confirm or swap; details in [`reports/datasets.md`](reports/datasets.md))
+- T1: UCI Bank Marketing (swap: UCI Adult)
+- T2: AG News (swap: 20 Newsgroups)
+- T3: EuroSAT RGB (swap: Oxford-IIIT Pet)
 
 ---
 
@@ -90,6 +91,7 @@ machine-learning-261/
     ├── figures/
     ├── results/               # one CSV per task
     ├── meetings/              # minutes and evidence
+    ├── datasets.md
     ├── contribution_log.md
     └── report.pdf
 ```
@@ -125,7 +127,7 @@ model: {type: svm, params: {C: [0.1, 1, 10], kernel: [rbf, linear]}}
 `configs/text.yaml` also sets stopword removal, tokenizer, max length/padding, embedding choice and classifier. `configs/image.yaml` sets resize dimensions, backbone and classifier.
 
 **No data leakage**
-- Split train/test **once** (stratified, seed 42).
+- Split train/test **once**: the dataset's official test split if it has one, otherwise stratified with seed 42.
 - Every fitted step (imputer, encoder, scaler, PCA, TF-IDF) lives inside the sklearn `Pipeline`.
 - Choose hyperparameters by CV on train only. Score the test set once per final config, and never pick anything using it.
 
@@ -137,7 +139,7 @@ model: {type: svm, params: {C: [0.1, 1, 10], kernel: [rbf, linear]}}
 
 | When | Milestone | Who |
 |---|---|---|
-| Sat 28, by 15:00 | Sync #1 (minutes + screenshot). Collect full names, IDs, emails. Datasets chosen, downloads verified in Colab | All |
+| Sat 28, by 15:00 | Sync #1 (minutes + screenshot). Collect full names, IDs, emails. Datasets confirmed or swapped, downloads verified in Colab | All |
 | Sat 28, by 20:00 | Skeleton + `common/` on `main`. EDA section done in each notebook | Phuc / owners |
 | Sat 28, by 24:00 | Each task's minimum pipeline runs end-to-end on a subsample | Owners |
 | **Sun 29, 18:00** | **Triage checkpoint** (sync #2): a task without a full-data minimum run drops its full-version items, and others help | All |
@@ -177,13 +179,10 @@ model: {type: svm, params: {C: [0.1, 1, 10], kernel: [rbf, linear]}}
 
 ## 9. Open items
 
-- [ ] Datasets: one per task (§2)
-- [ ] Ask the instructor how Contribution % is read
-- [ ] Confirm the exact submission time on the LMS
-- [ ] Course code (do not guess; TBD until confirmed)
+- [ ] Datasets: each owner confirms or swaps the draft (§2)
 - [ ] Member full names, student IDs, emails
 
-Decided: 4 members (instructor approved) · all 3 tasks, one owner each · DL bonus on T1 only · handout PDF kept out of the repo.
+Decided: course code CO3117 · submission 30 Nov 23:59 GMT+7 · contribution 100% each · 4 members (instructor approved) · all 3 tasks, one owner each · DL bonus on T1 only · handout PDF kept out of the repo.
 
 ---
 
@@ -197,4 +196,4 @@ Decided: 4 members (instructor approved) · all 3 tasks, one owner each · DL bo
 - Corrected: `main` is not branch-protected
 - Added `reports/results/` and `features/LINKS.md`; marked zip folders
 - Daily syncs replace the weekly sync
-- Contribution % reading flagged as a question
+- Added the course code, submission time, contribution percentages and the instructor's dataset guidance
