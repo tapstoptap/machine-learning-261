@@ -1,0 +1,14 @@
+# Demo config used by notebooks/_template.ipynb. Copy it to configs/<task>.yaml.
+# Keys under "grid" are combined: every combination is one experiment.
+seed: 42
+cv: 5
+scaler: {type: standard}
+pca: {variance: null}        # null = no PCA
+model:
+  params:                    # hyperparameter grid, searched by CV on the training set
+    C: [0.1, 1, 10]
+grid:
+  scaler:
+    - {type: standard}
+    - {type: minmax, feature_range: [0, 1]}
+  pca.variance: [null, 0.90, 0.95]

@@ -222,3 +222,6 @@ MLAssignment_ELv2.pdf
 
 # Downloaded datasets and large feature files
 /data/
+
+# Notebook output bundles
+outputs_*.zip
