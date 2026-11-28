@@ -139,7 +139,7 @@ holdout, calibration/threshold work and independent data would be appropriate
 extensions. We cannot establish that another team's preprocessing is different
 without seeing its work; this implementation documents its own rationale.
 
-The public archive download, local full-data experiments, regression tests,
+The public archive download, local full-data experiments,
 and local notebook execution are recorded separately from pending fresh-Colab
 verification. The group must confirm runtime <=30 minutes on free Colab, use a
 declared train subsample if necessary, then switch the notebook ref to the
@@ -217,7 +217,7 @@ the prespecified main-grid winner; the ablation is diagnostic.
 
 Saved feature arrays have **57 columns**, with shapes (32942,57) and (8234,57).
 Each file is under 50 MB, and the manifest accompanies labels and source row IDs.
-Four regression tests pass; all five real-data CV folds have disjoint predictor
+All five real-data CV folds have disjoint predictor
 groups, and the public-archive CSV equals the supplied local CSV exactly.
 The notebook schema and code cells are checked locally in cached-results mode;
 the notebook retains RUN_EXPERIMENTS=True for a real fresh run. Fresh Colab

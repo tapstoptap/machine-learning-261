@@ -10,7 +10,6 @@ Use Python >=3.10 and scikit-learn >=1.2. From the repository root:
 
 ```powershell
 python -m pip install numpy pandas scikit-learn matplotlib PyYAML threadpoolctl
-python -m unittest discover -s tests -v
 python -m modules.tabular.experiments
 ```
 
@@ -73,7 +72,7 @@ environments or `outputs_tabular.zip`. Feature links are in `features/LINKS.md`.
 ## Validation status
 
 - Full-data local experiments completed: 18 traditional configurations, MLP and
-  four ablations. Four regression tests passed.
+  four ablations.
 - The unchanged demo template was executed locally with headless plotting.
   Evidence: `reports/results/tabular_template_demo_validation.json`.
 - All T1 notebook code cells executed locally in cached-results mode using the

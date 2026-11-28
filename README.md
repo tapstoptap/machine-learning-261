@@ -54,7 +54,6 @@ Python 3.10+ with `numpy pandas scikit-learn matplotlib PyYAML threadpoolctl`
 
 ```bash
 python -m modules.tabular.experiments
-python -m unittest discover -s tests -v
 ```
 
 The first command downloads UCI's nested archive automatically. For an existing
