@@ -1,5 +1,5 @@
 # Task 3 (Image) — Minimum Required Configuration on EuroSAT RGB
-# Every combination under "grid" runs 5-fold Stratified CV on X_train only (cv_f1_macro).
+# Tuned for fast (<10 min) execution on free Google Colab (T4 GPU + 2 vCPUs).
 seed: 42
 cv: 5
 subsample: null
@@ -13,7 +13,7 @@ feature:
   backbone: resnet50          # resnet50 (2048-d) | efficientnet_b0 (1280-d)
   resize: 224                 # configurable target resize dimension
   normalize: imagenet         # imagenet | none
-  batch_size: 256
+  batch_size: 512
 
 scaler:
   type: standard              # standard | minmax | none
@@ -24,7 +24,7 @@ pca:
 model:
   type: lr
   params:
-    C: [0.01, 0.1, 1.0]
+    C: [0.003, 0.01, 0.1]
 
 grid:
   feature.backbone:
@@ -33,11 +33,12 @@ grid:
   model:
     - type: lr
       params:
-        C: [0.01, 0.1, 1.0]
+        C: [0.003, 0.01, 0.1]
     - type: svm
       params:
-        C: [0.0001, 0.001, 0.01]
+        C: [0.0001, 0.0005, 0.002]
     - type: rf
       n_estimators: 100
+      max_samples: 0.5
       params:
-        max_depth: [12, 20]
+        max_depth: [12, 18]

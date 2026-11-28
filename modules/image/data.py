@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -30,14 +31,17 @@ EXPECTED_CLASSES = (
 EXPECTED_TOTAL_IMAGES = 27000
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 
+_DF_CACHE: dict[Path, pd.DataFrame] = {}
+
 
 def _locate_class_root(base_dir: Path) -> Path | None:
-    """Locate the directory whose direct children are the 10 EuroSAT class folders."""
+    """Locate the directory whose direct children are the 10 EuroSAT class folders (max depth 2)."""
     if not base_dir.exists():
         return None
     expected = set(EXPECTED_CLASSES)
-    candidates = [base_dir, *(p for p in base_dir.rglob("*") if p.is_dir())]
-    for candidate in candidates:
+    level1 = [d for d in base_dir.iterdir() if d.is_dir()]
+    level2 = [sub for d in level1 for sub in d.iterdir() if sub.is_dir()]
+    for candidate in (base_dir, *level1, *level2):
         child_names = {d.name for d in candidate.iterdir() if d.is_dir()}
         if expected.issubset(child_names):
             return candidate
@@ -55,15 +59,30 @@ def _count_images(class_root: Path) -> int:
 
 
 def _download_public(url: str, filename: str, dest_dir: Path = DATA_DIR, timeout: int = 300) -> Path:
-    """Download from a public URL using standard urllib headers (Zenodo blocks bare 'Mozilla/5.0')."""
+    """Stream archive in 1 MB chunks with progress logging (Zenodo blocks bare 'Mozilla/5.0')."""
     dest = Path(dest_dir) / filename
     if dest.exists():
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.parent / f"{dest.name}.part"
+    chunk_bytes = 1024 * 1024  # 1 MiB
+    t0 = time.perf_counter()
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as response, open(part, "wb") as f:
-            shutil.copyfileobj(response, f)
+        with urllib.request.urlopen(url, timeout=timeout) as response, open(part, "wb") as out_f:
+            total = int(response.headers.get("Content-Length") or 0)
+            downloaded = 0
+            next_mark = 20 * chunk_bytes
+            while True:
+                buf = response.read(chunk_bytes)
+                if not buf:
+                    break
+                out_f.write(buf)
+                downloaded += len(buf)
+                if downloaded >= next_mark or (total and downloaded >= total):
+                    elapsed = max(time.perf_counter() - t0, 1e-6)
+                    pct = f" ({100.0 * downloaded / total:.0f}%)" if total else ""
+                    print(f"[download] {downloaded / 1e6:.1f} MB{pct} at {downloaded / 1e6 / elapsed:.1f} MB/s")
+                    next_mark += 20 * chunk_bytes
         part.replace(dest)
         return dest
     except urllib.error.HTTPError:
@@ -86,11 +105,15 @@ def ensure_eurosat(cfg: dict | None = None) -> Path:
     filename = data_cfg.get("filename", EUROSAT_FILENAME)
     extract_dir = DATA_DIR / Path(filename).stem
 
+    if extract_dir.resolve() in _DF_CACHE:
+        return extract_dir.resolve()
+
     class_root = _locate_class_root(extract_dir)
-    if class_root is not None and _count_images(class_root) == EXPECTED_TOTAL_IMAGES:
+    if class_root is not None and (class_root.resolve() in _DF_CACHE or _count_images(class_root) == EXPECTED_TOTAL_IMAGES):
         return class_root
 
     archive = _download_public(url, filename, dest_dir=DATA_DIR, timeout=300)
+    print(f"[extract] Extracting {archive.name} ...")
     extract(archive, dest_dir=extract_dir)
     class_root = _locate_class_root(extract_dir)
     if class_root is None:
@@ -102,8 +125,12 @@ def ensure_eurosat(cfg: dict | None = None) -> Path:
 
 
 def build_dataframe(class_root: Path | None = None, cfg: dict | None = None) -> pd.DataFrame:
-    """Return a deterministically ordered DataFrame of image paths and class labels."""
-    root = Path(class_root) if class_root is not None else ensure_eurosat(cfg)
+    """Return a cached, deterministically ordered DataFrame of image paths and class labels."""
+    root = (Path(class_root) if class_root is not None else ensure_eurosat(cfg)).resolve()
+    cached = _DF_CACHE.get(root)
+    if cached is not None:
+        return cached
+
     rows = []
     for label_id, label in enumerate(EXPECTED_CLASSES):
         cls_dir = root / label
@@ -116,7 +143,7 @@ def build_dataframe(class_root: Path | None = None, cfg: dict | None = None) -> 
         for img_path in files:
             rows.append(
                 {
-                    "path": str(img_path.resolve()),
+                    "path": str(img_path),
                     "rel_path": f"{label}/{img_path.name}",
                     "label": label,
                     "label_id": label_id,
@@ -125,6 +152,7 @@ def build_dataframe(class_root: Path | None = None, cfg: dict | None = None) -> 
     df = pd.DataFrame(rows)
     if len(df) != EXPECTED_TOTAL_IMAGES:
         raise ValueError(f"Expected {EXPECTED_TOTAL_IMAGES} rows, got {len(df)}")
+    _DF_CACHE[root] = df
     return df
 
 

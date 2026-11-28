@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -17,59 +19,80 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
+def _inspect_one(args: tuple[str, str, bool]):
+    path_str, rel_path, compute_rgb = args
+    try:
+        raw = Path(path_str).read_bytes()
+        digest = hashlib.md5(raw).hexdigest()
+        with Image.open(io.BytesIO(raw)) as img:
+            w, h, mode = img.width, img.height, img.mode
+            if compute_rgb:
+                arr = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+                px = arr.reshape(-1, 3)
+                rgb_stat = (px.sum(axis=0), np.square(px).sum(axis=0), px.shape[0])
+            else:
+                rgb_stat = None
+        return rel_path, digest, (w, h, mode), rgb_stat, False
+    except Exception:
+        return rel_path, "", (0, 0, ""), None, True
+
+
 def audit_dataset(df: pd.DataFrame, rgb_sample_per_class: int = 300, seed: int = 42) -> tuple[dict, pd.DataFrame]:
-    """Audit all image headers/hashes and compute per-class RGB channel statistics."""
+    """Single-pass threaded audit of all 27,000 image headers/hashes and per-class RGB stats."""
+    rng = np.random.default_rng(seed)
+    rgb_selected: set[int] = set()
+    for _, group in df.groupby("label", sort=True):
+        n_take = min(len(group), rgb_sample_per_class)
+        chosen = rng.choice(group.index.to_numpy(), size=n_take, replace=False)
+        rgb_selected.update(int(i) for i in chosen)
+
+    tasks = [
+        (row.path, row.rel_path, idx in rgb_selected)
+        for idx, row in enumerate(df.itertuples(index=False))
+    ]
+
     sizes: dict[tuple[int, int, str], int] = {}
     corrupted: list[str] = []
     hashes: dict[str, list[str]] = {}
+    class_accum: dict[str, list] = {
+        label: [np.zeros(3, dtype=np.float64), np.zeros(3, dtype=np.float64), 0]
+        for label in sorted(df["label"].unique())
+    }
+    labels_list = df["label"].tolist()
 
-    for row in df.itertuples(index=False):
-        p = Path(row.path)
-        try:
-            raw = p.read_bytes()
-            digest = hashlib.md5(raw).hexdigest()
-            hashes.setdefault(digest, []).append(row.rel_path)
-            with Image.open(p) as img:
-                key = (img.width, img.height, img.mode)
-                sizes[key] = sizes.get(key, 0) + 1
-        except Exception:
-            corrupted.append(row.rel_path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for idx, (rel_path, digest, key, rgb_stat, failed) in enumerate(pool.map(_inspect_one, tasks, chunksize=256)):
+            if failed:
+                corrupted.append(rel_path)
+                continue
+            hashes.setdefault(digest, []).append(rel_path)
+            sizes[key] = sizes.get(key, 0) + 1
+            if rgb_stat is not None:
+                acc = class_accum[labels_list[idx]]
+                acc[0] += rgb_stat[0]
+                acc[1] += rgb_stat[1]
+                acc[2] += rgb_stat[2]
 
     duplicate_groups = [paths for paths in hashes.values() if len(paths) > 1]
     duplicate_files_count = sum(len(paths) - 1 for paths in duplicate_groups)
 
-    # Stratified sample per class for fast, exact RGB pixel distribution stats
-    rng = np.random.default_rng(seed)
+    counts = df["label"].value_counts().sort_index()
     rgb_rows = []
     all_means = []
     all_stds = []
 
-    for label, group in df.groupby("label", sort=True):
-        n_take = min(len(group), rgb_sample_per_class)
-        chosen_idx = rng.choice(len(group), size=n_take, replace=False)
-        sampled_paths = group.iloc[chosen_idx]["path"].tolist()
-
-        channel_sum = np.zeros(3, dtype=np.float64)
-        channel_sq_sum = np.zeros(3, dtype=np.float64)
-        pixel_count = 0
-
-        for path_str in sampled_paths:
-            with Image.open(path_str) as img:
-                arr = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
-            pixels = arr.reshape(-1, 3)
-            channel_sum += pixels.sum(axis=0)
-            channel_sq_sum += np.square(pixels).sum(axis=0)
-            pixel_count += pixels.shape[0]
-
-        mean = channel_sum / pixel_count
-        std = np.sqrt(np.maximum(channel_sq_sum / pixel_count - np.square(mean), 0.0))
-        all_means.append(mean * len(group))
-        all_stds.append(std * len(group))
+    for label in counts.index:
+        count = int(counts[label])
+        c_sum, c_sq_sum, px_count = class_accum[label]
+        mean = c_sum / max(px_count, 1)
+        std = np.sqrt(np.maximum(c_sq_sum / max(px_count, 1) - np.square(mean), 0.0))
+        all_means.append(mean * count)
+        all_stds.append(std * count)
         rgb_rows.append(
             {
                 "label": label,
-                "count": int(len(group)),
-                "share": round(len(group) / len(df), 4),
+                "count": count,
+                "share": round(count / len(df), 4),
                 "r_mean": round(float(mean[0]), 4),
                 "g_mean": round(float(mean[1]), 4),
                 "b_mean": round(float(mean[2]), 4),
@@ -83,7 +106,6 @@ def audit_dataset(df: pd.DataFrame, rgb_sample_per_class: int = 300, seed: int =
     overall_mean = (np.sum(all_means, axis=0) / len(df)).round(4).tolist()
     overall_std = (np.sum(all_stds, axis=0) / len(df)).round(4).tolist()
 
-    counts = df["label"].value_counts().sort_index()
     summary = {
         "total_images": int(len(df)),
         "num_classes": int(df["label"].nunique()),
@@ -158,7 +180,7 @@ def plot_sample_grid(df: pd.DataFrame, path: Path, samples_per_class: int = 5, s
         row_axes[0].set_ylabel(label, rotation=0, ha="right", va="center", fontsize=9, labelpad=8)
     fig.suptitle("EuroSAT RGB — Stratified Samples per Land-Cover Class (64x64)", fontsize=11, y=1.005)
     fig.tight_layout()
-    fig.savefig(path, dpi=150, bbox_inches="tight")
+    fig.savefig(path, dpi=130, bbox_inches="tight")
     plt.close(fig)
     return path
 

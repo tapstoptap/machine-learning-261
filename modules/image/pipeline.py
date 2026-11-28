@@ -73,7 +73,7 @@ def build_pipeline(cfg: dict) -> Pipeline:
     if kind == "lr":
         model = LogisticRegression(
             tol=float(model_cfg.get("tol", 1e-3)),
-            max_iter=int(model_cfg.get("max_iter", 1000)),
+            max_iter=int(model_cfg.get("max_iter", 800)),
             class_weight=class_weight,
             random_state=seed,
         )
@@ -81,14 +81,16 @@ def build_pipeline(cfg: dict) -> Pipeline:
         model = LinearSVC(
             dual=bool(model_cfg.get("dual", True)),
             tol=float(model_cfg.get("tol", 1e-2)),
-            max_iter=int(model_cfg.get("max_iter", 1000)),
+            max_iter=int(model_cfg.get("max_iter", 800)),
             class_weight=class_weight,
             random_state=seed,
         )
     elif kind == "rf":
+        max_samples = model_cfg.get("max_samples", 0.5)
         model = RandomForestClassifier(
             n_estimators=int(model_cfg.get("n_estimators", 100)),
-            min_samples_leaf=int(model_cfg.get("min_samples_leaf", 2)),
+            min_samples_leaf=int(model_cfg.get("min_samples_leaf", 3)),
+            max_samples=float(max_samples) if max_samples is not None else None,
             n_jobs=int(model_cfg.get("n_jobs", 1)),
             class_weight=class_weight,
             random_state=seed,
