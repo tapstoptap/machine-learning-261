@@ -1,0 +1,21 @@
+{
+  "environment": "Google Colab, reported by user; exported archive inspected locally",
+  "archive_sha256": "0ee60018ebac05654cca19dc45fcab47a4d615e3c454b540e57c9a35b3382cc5",
+  "source_notebook": "https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t1/bank-marketing/notebooks/task1_tabular.ipynb",
+  "full_data": true,
+  "elapsed_experiments_s": 1148.462680929,
+  "traditional_configs": 18,
+  "mlp_configs": 1,
+  "ablation_configs": 4,
+  "checks": {
+    "zip_crc": "passed",
+    "array_shapes_and_sizes": "passed",
+    "finite_features": "passed",
+    "labels_match_source_csv": "passed",
+    "disjoint_row_ids_and_predictor_groups": "passed",
+    "train_fitted_preprocessing_matches_both_exported_feature_matrices": "passed, rtol=1e-5 and atol=1e-5"
+  },
+  "notebook_execution": "User reports Run all completed; exported artifacts corroborate completed experiments and feature export. Executed .ipynb was not supplied.",
+  "run_commit": "not available in exported ZIP; no commit attribution inferred",
+  "historical_local_metadata": "tabular_notebook_validation.json and tabular_template_demo_validation.json refer to prior local checks, not this Colab run"
+}

@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import platform
+import sys
 import time
 from pathlib import Path
 
@@ -73,7 +74,7 @@ def run_experiments(cfg, out_dir=ROOT / "reports", n_jobs=1, ablations=True):
                     "pandas": pd.__version__, "sklearn": sklearn.__version__,
                     "elapsed_s": time.perf_counter() - start, "n_jobs": n_jobs,
                     "selected_config_id": int(winner.config_id), "audit": audit,
-                    "config": cfg, "validation_environment": "local; Colab verification pending"}
+                    "config": cfg, "validation_environment": "Google Colab" if "google.colab" in sys.modules else "local"}
         (out_dir / "results" / "tabular_run.json").write_text(
             json.dumps(metadata, indent=2), encoding="utf-8")
     return traditional, comparison

@@ -4,7 +4,7 @@ Each owner **keeps or swaps** their draft by **Sat 28 Nov, 15:00** (GMT+7).
 
 The instructor leaves the choice to the team, and using the same dataset as another team is fine. The **preprocessing must be solid and must not duplicate another team's**, so treat the ideas below as a starting point and justify your own decisions.
 
-Figures below were checked on the downloaded files, except where marked "unverified". Downloads were tested from one local machine, **not yet in Colab**.
+Figures below were checked on the downloaded files, except where marked "unverified". T1 now has a user-supplied Colab experiment archive; download checks for other tasks remain as originally recorded.
 
 ## T1 Tabular — owner: Khanh
 
@@ -13,8 +13,10 @@ Figures below were checked on the downloaded files, except where marked "unverif
 Khanh's implementation retains this dataset: missing codes and mixed input types
 meet T1 requirements; the imbalanced target supports macro-F1 and class-weighting
 analysis. The public nested-zip download and full local run were checked.
-**Fresh Colab verification remains pending after the branch is pushed**; this is
-not a claim that the team's Colab confirmation step has been completed.
+The user completed the full-data Colab run and supplied an archive containing all
+18 traditional configurations, MLP, four ablations and feature exports. Experiment
+time was 19.14 minutes. Archive verification is documented in
+`reports/results/tabular_colab_validation.json`; an executed .ipynb was not supplied.
 - Link: https://archive.ics.uci.edu/static/public/222/bank+marketing.zip (the CSV is inside the nested `bank-additional.zip`, separator `;`)
 - 41,188 rows, 10 numeric and 10 categorical input columns, binary target `y` (36,548 `no` / 4,640 `yes`)
 

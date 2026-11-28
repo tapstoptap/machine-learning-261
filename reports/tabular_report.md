@@ -1,8 +1,8 @@
 # T1 — Bank Marketing: pre-call deposit subscription prediction
 
 This section is intended for the team's combined PDF report.
-Results below come from the local full-data run;
-a fresh Google Colab execution and peer review remain pending.
+Results below come from the completed full-data Colab experiment archive supplied
+by the user. Peer review and the combined PDF remain pending.
 
 Template alignment: the unchanged `_template.ipynb` demo was executed locally
 with a headless plotting backend; its SHA-256 is recorded in
@@ -37,7 +37,7 @@ conflicting outcomes and may represent distinct clients. We retain them rather
 than resolve labels by majority or delete ambiguous clients. We group identical
 usable predictors, excluding target/duration, in both the holdout split and CV.
 The five-way stratified group split uses seed 42, with the first fold reserved
-as test (approximately 20%). It gives 32,942 training and 8,234 test rows. No
+as test (approximately 20%). In the recorded Colab run it gives 32,953 training and 8,223 test rows. No
 usable input vector crosses the partitions. Training is not subsampled in the
 reported run. Original CSV row IDs are retained with feature exports.
 
@@ -139,86 +139,95 @@ holdout, calibration/threshold work and independent data would be appropriate
 extensions. We cannot establish that another team's preprocessing is different
 without seeing its work; this implementation documents its own rationale.
 
-The public archive download, local full-data experiments,
-and local notebook execution are recorded separately from pending fresh-Colab
-verification. The group must confirm runtime <=30 minutes on free Colab, use a
-declared train subsample if necessary, then switch the notebook ref to the
-published `v1.0-submission` tag. No meeting evidence, peer approval, contribution
-hours or final PDF submission is fabricated by this implementation.
+The Colab experiment archive is now the primary source for results and feature
+files. Earlier local output is retained separately in the workspace under
+`tmp/t1-local-before-colab/` and is not included in the commit. The user's report
+of completed Run all is supported by the exported results; an executed notebook
+file with outputs has not been supplied. Peer approval, meeting evidence and
+final submission are not inferred from successful experiment execution.
 
 <!-- MEASURED_RESULTS -->
 
-## Measured local results
+## Measured Google Colab results
 
-The full run took **10.48 minutes** (628.7 seconds), including EDA,
-18 traditional configurations, MLP, four ablations and feature export. Environment:
-Python 3.13.12, NumPy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1,
-serial jobs. This timing is local evidence, not a free-Colab measurement.
+These are the primary results for report assembly. The user completed the Colab
+run and supplied `outputs_tabular.zip`; archive integrity, output completeness,
+array shapes, labels against the source CSV, and disjoint holdout predictor
+groups were checked locally. Provenance is recorded in
+`reports/results/tabular_colab_validation.json`. The executed notebook with
+rendered outputs was not supplied; the GitHub link alone does not preserve a
+runtime's execution outputs or identify the exact commit used by that runtime.
+
+The experiment orchestration took **19.14 minutes** (1148.5 seconds), covering EDA,
+18 traditional configurations, MLP, four ablations and feature export. This is
+below the team's 30-minute target for this measured stage, not a measurement
+of setup/download plus the entire notebook. No training subsample was used.
+
+Environment: Python 3.13.18, NumPy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, serial jobs.
+The split contains **32,953 training rows and 8,223 test rows**. These differ
+from earlier local runs (scikit-learn 1.9.x). A seed does not guarantee the same
+group split across library versions. Compare configurations within this run;
+do not compare scores from the two different holdouts as a controlled model
+comparison. Reproduce with the recorded versions and use the saved source row
+IDs to audit the exact partitions.
 
 | ID | Model | Scaler | PCA | CV macro F1 | CV std | Test accuracy | Test macro F1 | Search s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | LR | standard | off | 0.6763 | 0.0070 | 0.8306 | 0.6765 | 14.4 |
-| 2 | SVM | standard | off | 0.6748 | 0.0068 | 0.8301 | 0.6759 | 15.5 |
-| 3 | RF | standard | off | 0.7046 | 0.0077 | 0.8597 | 0.7044 | 24.7 |
-| 4 | LR | standard | 90% | 0.6625 | 0.0091 | 0.8171 | 0.6646 | 13.2 |
-| 5 | SVM | standard | 90% | 0.6567 | 0.0091 | 0.8079 | 0.6565 | 12.5 |
-| 6 | RF | standard | 90% | 0.7009 | 0.0050 | 0.8612 | 0.6958 | 63.5 |
-| 7 | LR | standard | 95% | 0.6621 | 0.0081 | 0.8158 | 0.6633 | 13.6 |
-| 8 | SVM | standard | 95% | 0.6563 | 0.0078 | 0.8063 | 0.6554 | 15.1 |
-| 9 | RF | standard | 95% | 0.7009 | 0.0071 | 0.8625 | 0.6993 | 64.4 |
-| 10 | LR | minmax | off | 0.6755 | 0.0066 | 0.8306 | 0.6765 | 16.1 |
-| 11 | SVM | minmax | off | 0.6746 | 0.0068 | 0.8300 | 0.6758 | 15.7 |
-| 12 | RF | minmax | off | 0.7046 | 0.0077 | 0.8600 | 0.7049 | 26.8 |
-| 13 | LR | minmax | 90% | 0.6549 | 0.0074 | 0.8075 | 0.6565 | 13.6 |
-| 14 | SVM | minmax | 90% | 0.6432 | 0.0071 | 0.7923 | 0.6462 | 13.3 |
-| 15 | RF | minmax | 90% | 0.6681 | 0.0070 | 0.8260 | 0.6689 | 60.4 |
-| 16 | LR | minmax | 95% | 0.6531 | 0.0063 | 0.8048 | 0.6543 | 13.2 |
-| 17 | SVM | minmax | 95% | 0.6432 | 0.0066 | 0.7931 | 0.6472 | 13.9 |
-| 18 | RF | minmax | 95% | 0.6802 | 0.0066 | 0.8391 | 0.6827 | 70.8 |
+| 1 | LR | standard | off | 0.6766 | 0.0066 | 0.8299 | 0.6675 | 17.3 |
+| 2 | SVM | standard | off | 0.6761 | 0.0067 | 0.8291 | 0.6668 | 17.0 |
+| 3 | RF | standard | off | 0.7140 | 0.0082 | 0.8707 | 0.7086 | 34.5 |
+| 4 | LR | standard | 90% | 0.6632 | 0.0080 | 0.8136 | 0.6536 | 15.9 |
+| 5 | SVM | standard | 90% | 0.6580 | 0.0088 | 0.8063 | 0.6478 | 15.6 |
+| 6 | RF | standard | 90% | 0.7063 | 0.0065 | 0.8781 | 0.6946 | 164.2 |
+| 7 | LR | standard | 95% | 0.6634 | 0.0085 | 0.8131 | 0.6536 | 16.5 |
+| 8 | SVM | standard | 95% | 0.6571 | 0.0094 | 0.8041 | 0.6457 | 16.4 |
+| 9 | RF | standard | 95% | 0.7060 | 0.0067 | 0.8796 | 0.6974 | 165.5 |
+| 10 | LR | minmax | off | 0.6759 | 0.0066 | 0.8282 | 0.6658 | 18.3 |
+| 11 | SVM | minmax | off | 0.6760 | 0.0067 | 0.8290 | 0.6666 | 17.5 |
+| 12 | RF | minmax | off | 0.7139 | 0.0082 | 0.8706 | 0.7082 | 33.2 |
+| 13 | LR | minmax | 90% | 0.6550 | 0.0093 | 0.8024 | 0.6439 | 16.3 |
+| 14 | SVM | minmax | 90% | 0.6431 | 0.0089 | 0.7866 | 0.6335 | 15.8 |
+| 15 | RF | minmax | 90% | 0.6870 | 0.0047 | 0.8732 | 0.6846 | 158.9 |
+| 16 | LR | minmax | 95% | 0.6534 | 0.0092 | 0.8029 | 0.6462 | 15.7 |
+| 17 | SVM | minmax | 95% | 0.6437 | 0.0102 | 0.7877 | 0.6349 | 16.0 |
+| 18 | RF | minmax | 95% | 0.6893 | 0.0060 | 0.8732 | 0.6861 | 198.0 |
 
 | Family | CV macro F1 | Test accuracy | Macro precision | Macro recall | Macro F1 | Weighted F1 |
 | --- | --- | --- | --- | --- | --- | --- |
-| traditional | 0.7046 | 0.8600 | 0.6810 | 0.7461 | 0.7049 | 0.8706 |
-| mlp | 0.6489 | 0.8963 | 0.7537 | 0.6128 | 0.6464 | 0.8766 |
-| majority baseline | n/a | 0.8873 | 0.4436 | 0.5000 | 0.4701 | 0.8343 |
+| traditional | 0.7140 | 0.8707 | 0.6870 | 0.7417 | 0.7086 | 0.8790 |
+| mlp | 0.6564 | 0.9047 | 0.7774 | 0.6278 | 0.6660 | 0.8873 |
+| majority baseline | n/a | 0.8919 | 0.4459 | 0.5000 | 0.4714 | 0.8409 |
 
-The training-CV winner is **config 12: Random Forest, MinMax [0,1], PCA off,
-80 trees, depth 16, minimum leaf size 3, balanced class weights**. Its test macro
-F1 is 0.7049, compared with 0.6464 for MLP and 0.4701 for the majority baseline.
-RF predicts 556 of 928 positives correctly (positive recall 59.91%), with 781
-false positives (positive precision 41.59%). MLP predicts 229 of 928 positives
-(24.68% recall), with 155 false positives (59.64% precision). MLP's higher
-accuracy (89.63% versus RF's 86.00%) therefore does not imply better balanced
-class performance; it misses more positive clients. These conclusions describe
-the tested architecture and imbalance treatment, not all neural models.
+The training-CV winner is **config 3: Random Forest, StandardScaler, PCA off,
+80 trees, depth 16, minimum leaf size 3 and balanced class weights**. Its test
+macro F1 is **0.7086**, compared with **0.6660** for MLP. MLP selects alpha=0.01.
+Although MLP has higher accuracy (90.47% versus 87.07%), RF has higher macro
+recall (0.7417 versus 0.6278) and macro F1. Under the imbalanced target, this
+supports the choice of macro F1 as the selection criterion. The difference is
+specific to this neural baseline and its unweighted/accuracy-based early stopping.
 
-Without PCA, numeric scaler choice has almost no effect on RF, as expected from
-tree splits' near-invariance to monotone rescaling. The CV difference between
-Standard and MinMax RF is only about 0.00002, far below fold dispersion; it is
-not evidence that MinMax is intrinsically better for RF. PCA generally lowers
-CV macro F1 here. Variance preservation can remove low-variance signals and
-rotating one-hot inputs can make axis-aligned tree splits less effective. LR
-and SVM also lose macro F1 with PCA in this grid. These are empirical patterns,
-not a causal proof that dimensionality reduction is always harmful.
+RF without PCA performs almost identically under Standard and MinMax scaling;
+the small CV difference is below fold dispersion and does not establish scaler
+superiority. PCA generally reduces CV macro F1 in this grid. Preserving variance
+does not ensure preserving target information, and rotating encoded variables
+can make axis-aligned tree splits less effective. LR and SVM also lose CV macro
+F1 with PCA here. These are observed patterns rather than causal conclusions.
 
 | Unknown handling | Class weights | CV macro F1 | Test accuracy | Test macro F1 |
 | --- | --- | --- | --- | --- |
-| impute | none | 0.6592 | 0.8993 | 0.6626 |
-| impute | balanced | 0.7046 | 0.8600 | 0.7049 |
-| category | none | 0.6592 | 0.8998 | 0.6624 |
-| category | balanced | 0.7060 | 0.8609 | 0.7056 |
+| impute | none | 0.6629 | 0.9048 | 0.6690 |
+| impute | balanced | 0.7140 | 0.8707 | 0.7086 |
+| category | none | 0.6582 | 0.9051 | 0.6686 |
+| category | balanced | 0.7146 | 0.8671 | 0.7044 |
 
-Class weighting materially improves macro F1 (imputed RF: 0.6626 to 0.7049
-on test), trading majority-class accuracy for minority recall. Keeping unknown
-as a category gives only a small improvement with weighting (CV 0.7060 versus
-0.7046; test 0.7056 versus 0.7049). This change is small relative to CV fold
-variation and should not be presented as a robust superiority claim. We keep
-the prespecified main-grid winner; the ablation is diagnostic.
+For imputed RF, class weighting changes test macro F1 from 0.6690
+to 0.7086, while accuracy changes from 0.9048 to
+0.8707. Keeping unknown as a category under balanced weighting gives
+CV macro F1 0.7146 and test macro F1 0.7044, compared
+with 0.7140 and 0.7086 for mode imputation. Treat these
+as diagnostic results; they do not retroactively replace the main-grid winner.
 
-Saved feature arrays have **57 columns**, with shapes (32942,57) and (8234,57).
-Each file is under 50 MB, and the manifest accompanies labels and source row IDs.
-All five real-data CV folds have disjoint predictor
-groups, and the public-archive CSV equals the supplied local CSV exactly.
-The notebook schema and code cells are checked locally in cached-results mode;
-the notebook retains RUN_EXPERIMENTS=True for a real fresh run. Fresh Colab
-verification and the group's submission tag remain pending.
+Saved features have **57 columns**, shapes **(32953,57)** and **(8223,57)**,
+and are float32. Labels, CSV row IDs and the matching preprocessing config
+accompany them. Each file is below 50 MB. Peer review, the combined report PDF,
+and final verification against the team's submission tag remain pending.

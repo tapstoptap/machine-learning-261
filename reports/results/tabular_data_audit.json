@@ -7,7 +7,7 @@
   "conflicting_predictor_rows_retained": 542,
   "unknown_rows": 10700,
   "pdays_999": 39673,
-  "train_rows": 32942,
-  "test_rows": 8234,
-  "train_positive_share": 0.11265254082933641
+  "train_rows": 32953,
+  "test_rows": 8223,
+  "train_positive_share": 0.11379844020271296
 }

@@ -1,10 +1,9 @@
 {
   "seed": 42,
   "cv": 5,
+  "subsample": null,
   "data": {
-    "test_size": 0.2,
-    "train_size": null,
-    "path": "D:\\261\\ML\\BTL\\bank+marketing\\bank-additional\\bank-additional\\bank-additional-full.csv"
+    "test_size": 0.2
   },
   "imputer": {
     "num": "median",
@@ -15,11 +14,7 @@
     "pdays_flag": true
   },
   "scaler": {
-    "type": "minmax",
-    "feature_range": [
-      0,
-      1
-    ]
+    "type": "standard"
   },
   "pca": {
     "variance": null

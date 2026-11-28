@@ -22,8 +22,8 @@ python -m modules.tabular.experiments --data /path/to/bank-additional-full.csv
 
 Use `--train-size 8000` for a stratified training-only subsample; the test set
 stays fixed. The default uses all training rows. Serial jobs (`--n-jobs 1`)
-limit CPU oversubscription. Local elapsed time is recorded in
-`reports/results/tabular_run.json`; free-Colab runtime must be verified separately.
+limit CPU oversubscription. The primary Colab experiment time is recorded in
+`reports/results/tabular_run.json`: 19.14 minutes. Setup/download time is separate.
 
 ## Notebook and shared interfaces
 
@@ -78,8 +78,14 @@ environments or `outputs_tabular.zip`. Feature links are in `features/LINKS.md`.
 - All T1 notebook code cells executed locally in cached-results mode using the
   completed full-data artifacts. The source retains `RUN_EXPERIMENTS = True`.
   Evidence: `reports/results/tabular_notebook_validation.json`.
-- A fresh execution on real Colab and peer review remain pending. Local checks
-  do not establish that the notebook passes Run all on a fresh Colab runtime.
+- The user reports a completed Colab Run all and supplied the resulting archive.
+  All expected experiment rows, feature arrays, labels and split separation were
+  verified. Evidence: `reports/results/tabular_colab_validation.json`. The
+  executed notebook with outputs was not supplied; the GitHub source link does
+  not preserve session outputs. Peer review remains pending.
+- Primary results and features are from Colab with scikit-learn 1.6.1. Earlier
+  local artifacts remain in workspace-only `tmp/t1-local-before-colab/`.
+  Different library versions can change grouped split membership despite seed 42.
 
 ## Branch and publication
 
@@ -103,7 +109,8 @@ to shared documentation if other members have changed those files.
 
 ## Remaining submission checks
 
-1. After pushing, open the notebook in a fresh Colab runtime and select Run all.
+1. Preserve the completed Colab notebook with outputs using Download .ipynb.
+   For final tag verification, open a fresh Colab runtime and select Run all.
    Record the commit, elapsed time, logs and output bundle. If sampling is needed
    to meet the 30-minute target, disclose the training sample size.
 2. Confirm the dataset choice on the PR after that check. Do not claim Colab

@@ -225,3 +225,6 @@ MLAssignment_ELv2.pdf
 
 # Notebook output bundles
 outputs_*.zip
+
+# Local experiment runs and artifact backups
+/tmp/
