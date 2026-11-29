@@ -15,6 +15,14 @@ feature:
   resize: 224                 # configurable target resize dimension
   normalize: imagenet         # imagenet | none
   batch_size: 512
+  use_release_cache: auto     # auto: extract on GPU, download from GitHub Release on CPU; true: always download; false: always extract
+  release_urls:
+    resnet50_r224_imagenet_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/resnet50_r224_imagenet_train.npy"
+    resnet50_r224_imagenet_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/resnet50_r224_imagenet_test.npy"
+    efficientnet_b0_r224_imagenet_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/efficientnet_b0_r224_imagenet_train.npy"
+    efficientnet_b0_r224_imagenet_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/efficientnet_b0_r224_imagenet_test.npy"
+    vit_b_16_r224_imagenet_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/vit_b_16_r224_imagenet_train.npy"
+    vit_b_16_r224_imagenet_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/vit_b_16_r224_imagenet_test.npy"
 
 scaler:
   type: standard              # standard | minmax | none

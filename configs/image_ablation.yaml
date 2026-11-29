@@ -17,6 +17,16 @@ feature:
   resize: 224
   normalize: imagenet
   batch_size: 512
+  use_release_cache: auto
+  release_urls:
+    vit_b_16_r224_imagenet_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/vit_b_16_r224_imagenet_train.npy"
+    vit_b_16_r224_imagenet_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/vit_b_16_r224_imagenet_test.npy"
+    hog_r64_none_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/hog_r64_none_train.npy"
+    hog_r64_none_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/hog_r64_none_test.npy"
+    efficientnet_b0_r64_imagenet_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/efficientnet_b0_r64_imagenet_train.npy"
+    efficientnet_b0_r64_imagenet_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/efficientnet_b0_r64_imagenet_test.npy"
+    efficientnet_b0_r128_imagenet_train: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/efficientnet_b0_r128_imagenet_train.npy"
+    efficientnet_b0_r128_imagenet_test: "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1/efficientnet_b0_r128_imagenet_test.npy"
 
 scaler:
   type: standard

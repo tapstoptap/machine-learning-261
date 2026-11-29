@@ -260,6 +260,12 @@ def ensure_split_features(cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray
     norm = "none" if backbone == "hog" else fcfg.get("normalize", "imagenet")
 
     release_urls = fcfg.get("release_urls") or {}
+    use_cache_mode = fcfg.get("use_release_cache", "auto")
+    device = select_device(cfg)
+    allow_release_download = (
+        use_cache_mode is True
+        or (use_cache_mode == "auto" and device.type == "cpu")
+    )
     manifest = _read_manifest().get("files", {})
 
     arrays: dict[str, np.ndarray] = {}
@@ -273,7 +279,8 @@ def ensure_split_features(cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray
             arrays[split_name] = _ARRAY_MEM_CACHE[mem_key]
             continue
 
-        if not npy_path.exists() and stem in release_urls:
+        if not npy_path.exists() and allow_release_download and stem in release_urls:
+            print(f"  [release-cache] Downloading {npy_path.name} from GitHub Release ...", flush=True)
             download(release_urls[stem], npy_path.name, dest_dir=npy_path.parent, timeout=300)
 
         cached_meta = manifest.get(f"{stem}.npy")

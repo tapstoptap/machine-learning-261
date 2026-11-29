@@ -148,7 +148,7 @@ All techniques and hyperparameters are switchable via [configs/image.yaml](confi
 3. Click **`Runtime → Run all`**.
    - Streams `EuroSAT_RGB.zip` (`94.66 MB`) directly from Zenodo (no Google Drive mount).
    - Audits all `27,000` images, extracts `.npy` features on GPU (`~2 min` total across all backbones), runs the 9-config main CV grid + 9 controlled ablations, and generates all CSVs and figures inside **~15–20 minutes**.
-   - *CPU Safety Fallback:* If free Colab GPU quota is unavailable, Section 2 automatically applies a stratified fallback (`4,000` train / `1,000` test) so `Run all` still completes cleanly under 20 minutes.
+   - *CPU Safety Fallback:* If free Colab GPU quota is unavailable, `use_release_cache: auto` automatically downloads the full `27,000`-image `.npy` embeddings from the [t3-features-v1 GitHub Release](https://github.com/tapstoptap/machine-learning-261/releases/tag/t3-features-v1) so `Run all` still reproduces the exact full-dataset results cleanly.
 
 #### Option B — Local Command Line (`Python 3.10+` with PyTorch & scikit-learn)
 Install standard scientific packages if not already present (`pip install numpy pandas scikit-learn matplotlib Pillow PyYAML torch torchvision`), then run from the repository root:
