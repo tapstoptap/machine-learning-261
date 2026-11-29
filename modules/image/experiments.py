@@ -308,3 +308,93 @@ def run_error_analysis(
     fig.savefig(fig_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return pairs, fig_path
+
+
+def main(argv: list[str] | None = None) -> None:
+    """CLI entrypoint to reproduce all Task 3 EDA, feature extraction, CV grids, and plots."""
+    import argparse
+
+    from modules.common.config import expand_grid, load_config
+    from modules.common.plots import plot_comparison
+    from modules.common.runner import run_grid
+    from modules.image.data import build_dataframe, ensure_eurosat
+    from modules.image.eda import run_eda
+    from modules.image.features import ensure_split_features
+
+    parser = argparse.ArgumentParser(description="Reproduce Task 3 (EuroSAT RGB) end-to-end pipeline.")
+    parser.add_argument("--config", default=str(ROOT / "configs" / "image.yaml"), help="Path to main YAML config.")
+    parser.add_argument(
+        "--ablation-config",
+        default=str(ROOT / "configs" / "image_ablation.yaml"),
+        help="Path to ablation YAML config.",
+    )
+    parser.add_argument("--subsample", type=int, default=None, help="Optional stratified training subsample size.")
+    parser.add_argument("--test-subsample", type=int, default=None, help="Optional stratified test subsample size.")
+    parser.add_argument("--skip-eda", action="store_true", help="Skip the 27,000-image EDA audit and figures.")
+    parser.add_argument("--skip-ablations", action="store_true", help="Run only the main backbone x classifier grid.")
+    args = parser.parse_args(argv)
+
+    cfg = load_config(args.config)
+    ablation_cfg = load_config(args.ablation_config)
+    for c in (cfg, ablation_cfg):
+        if args.subsample is not None:
+            c["subsample"] = args.subsample
+        if args.test_subsample is not None:
+            c.setdefault("data", {})["test_subsample"] = args.test_subsample
+
+    class_root = ensure_eurosat(cfg)
+    df = build_dataframe(class_root=class_root, cfg=cfg)
+
+    figures_dir = ROOT / "reports" / "figures"
+    results_dir = ROOT / "reports" / "results"
+
+    if not args.skip_eda:
+        run_eda(df, figures_dir=figures_dir, results_dir=results_dir, seed=int(cfg.get("seed", 42)))
+
+    seen = set()
+    for _, exp_cfg in expand_grid(cfg):
+        b = exp_cfg["feature"]["backbone"]
+        if b not in seen:
+            seen.add(b)
+            ensure_split_features(exp_cfg)
+
+    task_name = "image" if args.subsample is None else f"image_sub{args.subsample}"
+    results = run_grid(task_name, cfg, load_data, build_pipeline)
+
+    ranked = results.copy()
+    ranked["backbone"] = ranked["feature.backbone"].apply(json.loads)
+    ranked["classifier"] = ranked["model"].apply(lambda s: json.loads(s)["type"].upper())
+    ranked["label"] = ranked["backbone"] + " + " + ranked["classifier"]
+    ranked = ranked.sort_values("cv_f1_macro", ascending=False).reset_index(drop=True)
+
+    if args.subsample is None:
+        fig1 = plot_comparison(ranked, metric="cv_f1_macro", label="label")
+        fig1.savefig(figures_dir / "image_comparison.png", dpi=150, bbox_inches="tight")
+        plt.close(fig1)
+
+        pivot_cv = ranked.pivot(index="classifier", columns="backbone", values="cv_f1_macro")
+        pivot_test = ranked.pivot(index="classifier", columns="backbone", values="f1_macro")
+        fig2, axes = plt.subplots(1, 2, figsize=(11.5, 4.2), sharey=True)
+        pivot_cv.plot.bar(ax=axes[0], rot=0, title="5-Fold CV Macro-F1 (Train Split)")
+        pivot_test.plot.bar(ax=axes[1], rot=0, title="Held-Out Test Macro-F1")
+        for ax in axes:
+            ax.set_ylim(max(0.0, ranked["cv_f1_macro"].min() - 0.05), 1.0)
+            ax.set_ylabel("Macro-F1")
+            ax.grid(axis="y", alpha=0.3)
+        fig2.suptitle("Backbone Comparison on EuroSAT RGB: ResNet-50 vs. EfficientNet-B0 vs. ViT-B/16", y=1.02)
+        fig2.tight_layout()
+        fig2.savefig(figures_dir / "image_backbone_comparison.png", dpi=150, bbox_inches="tight")
+        plt.close(fig2)
+
+    if not args.skip_ablations:
+        ablation_results = run_ablation_suite(ablation_cfg, out_dir=ROOT / "reports")
+        if args.subsample is None:
+            plot_full_comparisons(results, ablation_results, figures_dir=figures_dir)
+
+    if args.subsample is None:
+        best = ranked.iloc[0]
+        run_error_analysis(cfg, best["backbone"], json.loads(best["model"]), out_dir=ROOT / "reports")
+
+
+if __name__ == "__main__":
+    main()

@@ -15,7 +15,7 @@
 | Phuc (TBD) | TBD | TBD | Lead, shared modules, report |
 | Khanh (TBD) | TBD | TBD | T1 Tabular |
 | Quang (TBD) | TBD | TBD | T2 Text |
-| Minh (TBD) | TBD | TBD | T3 Image |
+| Hoang Trong Huy Minh | 2452743 | minh.hoangtrong1101@hcmut.edu.vn | T3 Image |
 
 ## Objectives
 - Build configurable traditional machine learning pipelines for tabular, text and image data: EDA, preprocessing, feature extraction, training and evaluation.
@@ -32,7 +32,7 @@ Each notebook installs any extra libraries, downloads its data from a public lin
 |---|---|---|---|
 | T1 Tabular | UCI Bank Marketing (draft) | TBD | TBD |
 | T2 Text | AG News (draft) | TBD | TBD |
-| T3 Image | EuroSAT RGB (draft) | TBD | TBD |
+| T3 Image | EuroSAT RGB (`27,000` images, 10 classes) | [task3_image.ipynb](notebooks/task3_image.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t3/eurosat/notebooks/task3_image.ipynb) |
 
 ## Project structure
 ```
@@ -45,4 +45,133 @@ reports/      figures, results, meeting minutes, contribution log, PDF report
 See [WORKFLOW.md](WORKFLOW.md) for the team plan.
 
 ## Report
-PDF report: TBD
+PDF report: TBD (Task 3 report section: [reports/image_report.md](reports/image_report.md))
+
+---
+
+## Task 3 — Image Classification (`EuroSAT RGB`) Architecture & Reproduction Guide
+
+Task 3 implements a complete, leakage-free **Traditional Machine Learning Pipeline for Satellite Imagery** on **EuroSAT RGB** (`27,000` Sentinel-2 `64×64` RGB tiles across `10` land-cover classes), comparing classical handcrafted gradient descriptors (**Dalal–Triggs `HOG`**) against frozen pretrained **CNN** (`ResNet-50`, `EfficientNet-B0`) and **Vision Transformer** (`ViT-B/16`) feature extractors paired with configurable scaling, `PCA`, and traditional classifiers (`LogisticRegression`, `LinearSVC`, `RBF-SVM`, `RandomForest`).
+
+### 1. Task 3 Directory & Module Structure
+
+```text
+machine-learning-261/
+├── configs/
+│   ├── image.yaml                   # Main 9-config grid: {ResNet-50, EfficientNet-B0, ViT-B/16} x {LR, LinearSVC, RF}
+│   └── image_ablation.yaml          # 9 controlled ablations: HOG baseline, resize (64/128/224), MinMax, PCA, RBF-SVM
+├── notebooks/
+│   └── task3_image.ipynb            # Self-contained Colab front-end (T4 GPU metadata pre-configured, no Drive mount)
+├── modules/
+│   ├── common/                      # Shared team utilities: config.py, download.py, features.py, metrics.py, plots.py, runner.py
+│   └── image/
+│       ├── __init__.py              # Exports load_data, extract_features, build_pipeline
+│       ├── data.py                  # Zenodo downloader, deterministic 27k indexer, single stratified 80/20 split (seed=42)
+│       ├── eda.py                   # Threaded single-pass 27k audit (dimensions, MD5 duplicates, per-class RGB vs ImageNet)
+│       ├── features.py              # GPU batch resize/normalize + ResNet-50 / EfficientNet-B0 / ViT-B/16 / HOG -> .npy cache
+│       ├── pipeline.py              # Shared contract: load_data(cfg), extract_features(cfg, X), build_pipeline(cfg)
+│       └── experiments.py           # Controlled ablation runner, 3-panel summary plots, error analysis, and CLI entrypoint
+├── features/
+│   ├── LINKS.md                     # Shapes, byte sizes, and release asset index for all 12 .npy feature files
+│   └── image/
+│       ├── manifest.json            # Tracked provenance: shapes, extraction wall-clock times, SHA-256 split-order digests
+│       └── *.npy                    # Local/Colab float32 embeddings (>50 MB files excluded from Git via .gitignore)
+└── reports/
+    ├── image_report.md              # Full Task 3 scientific report section (EDA, pipeline, tables, analysis, limitations)
+    ├── results/
+    │   ├── image.csv                # Main 9-config 5-fold CV & held-out test metrics
+    │   ├── image_ablation.csv       # 9 controlled ablation metrics & retained PCA component counts
+    │   ├── image_eda_summary.json   # Structural audit (27,000 images, 0 corrupted, 0 exact duplicates)
+    │   ├── image_eda_rgb_stats.csv  # Per-class RGB mean/std reflectance table
+    │   └── image_confused_pairs.csv # Ranked held-out test misclassified class pairs
+    └── figures/
+        ├── image_eda_*.png          # Class distribution, RGB spectral profile, 10x5 class sample grid
+        ├── image_comparison.png     # Ranked CV Macro-F1 bar chart
+        ├── image_backbone_comparison.png # ResNet-50 vs EfficientNet-B0 vs ViT-B/16 across classifiers
+        ├── image_ablation_summary.png    # 3-panel HOG/CNN/ViT, resize (64/128/224), and Scaler/PCA/RBF-SVM chart
+        ├── image_error_analysis.png      # Visual gallery of misclassified Sentinel-2 test tiles
+        └── image_*cm_*.png          # Confusion matrices for every main and ablation configuration
+```
+
+### 2. End-to-End Pipeline Flow & Leakage Safeguards
+
+```text
+Zenodo Public ZIP (94.66 MB) ──► Deterministic 27,000-row Index (data.py)
+                                        │
+                    ┌───────────────────┴───────────────────┐
+                    ▼                                       ▼
+        27k Archive & RGB EDA (eda.py)       Single Stratified 80/20 Split (seed=42)
+        reports/figures/image_eda_*.png      21,600 Train  |  5,400 Held-Out Test
+                                                           │
+                                                           ▼
+                                       Frozen Feature Extraction (features.py)
+                                       ResNet-50 (2048-d) | EfficientNet-B0 (1280-d)
+                                       ViT-B/16  (768-d)  | Dalal-Triggs HOG (1764-d)
+                                                           │
+                                                           ▼
+                                       Saved float32 .npy + SHA-256 manifest.json
+                                                           │
+                                                           ▼
+                                    5-Fold Stratified CV on X_train ONLY (pipeline.py)
+                                    [ StandardScaler / MinMaxScaler ]
+                                            ──► [ PCA (None / 90% / 95%) ]
+                                                    ──► [ LR / LinearSVC / RBF-SVM / RF ]
+                                                           │
+                                                           ▼
+                                    Select Best Hyperparameters by cv_f1_macro
+                                    Refit on X_train ──► Evaluate Once on X_test
+```
+
+- **Zero Data Leakage:** The `21,600 / 5,400` stratified split (`seed=42`) happens once in `modules/image/data.py`. Every cached `.npy` array verifies a SHA-256 hash of its ordered relative file paths (`6d2807eb5e4a691a` train / `5dab0f306f2e0922` test) before loading. Every fitted step (`StandardScaler`, `MinMaxScaler`, `PCA`, and classifier hyperparameters) lives inside an `sklearn.pipeline.Pipeline` fitted exclusively inside `X_train` cross-validation folds.
+- **No Extra Dependencies Required:** Vectorized Dalal–Triggs `HOG` (`8×8` cells, `9` orientation bins, `2×2` L2-Hys blocks) and GPU antialiased bilinear resizing are implemented directly in PyTorch/NumPy, so Google Colab's default Python stack runs Task 3 with **zero extra `pip` packages**.
+
+### 3. Configuring Experiments via YAML
+
+All techniques and hyperparameters are switchable via [configs/image.yaml](configs/image.yaml) and [configs/image_ablation.yaml](configs/image_ablation.yaml) without modifying Python source code:
+
+| YAML Key | Supported Values | Description |
+|---|---|---|
+| `subsample` | `null` or `int` (e.g., `500`) | Stratified subsample of `X_train` (`null` uses all `21,600` training images) |
+| `feature.backbone` | `resnet50`, `efficientnet_b0`, `vit_b_16`, `hog` | Frozen pretrained deep trunk or classical handcrafted descriptor |
+| `feature.resize` | `64`, `128`, `224` | Spatial target size before feature extraction (`vit_b_16` requires `224`) |
+| `feature.normalize` | `imagenet`, `none` | Channel normalization prior to frozen neural backbones |
+| `scaler` | `{type: standard}`, `{type: minmax, feature_range: [-1, 1]}`, `{type: none}` | Fold-internal feature scaling |
+| `pca.variance` | `null`, `0.90`, `0.95`, or `int` | Fold-internal `PCA` variance retention ratio or fixed component count |
+| `model.type` | `lr`, `svm`, `rbf_svm`, `rf` | Downstream classifier (`LogisticRegression`, `LinearSVC`, `SVC(kernel='rbf')`, `RandomForest`) |
+| `model.params` | Dict of lists (e.g., `{C: [0.003, 0.01, 0.1]}`) | Hyperparameter candidates searched via 5-fold Stratified CV (`cv_f1_macro`) |
+
+### 4. How to Reproduce Task 3
+
+#### Option A — Google Colab (`Runtime → Run all`, Recommended)
+1. Click the Colab badge: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t3/eurosat/notebooks/task3_image.ipynb)
+2. Verify in the top-right corner (or `Runtime → Change runtime type`) that **`T4 GPU`** is attached. *(If reconnecting from an earlier CPU session, click `Runtime → Disconnect and delete runtime` first.)*
+3. Click **`Runtime → Run all`**.
+   - Streams `EuroSAT_RGB.zip` (`94.66 MB`) directly from Zenodo (no Google Drive mount).
+   - Audits all `27,000` images, extracts `.npy` features on GPU (`~2 min` total across all backbones), runs the 9-config main CV grid + 9 controlled ablations, and generates all CSVs and figures inside **~15–20 minutes**.
+   - *CPU Safety Fallback:* If free Colab GPU quota is unavailable, Section 2 automatically applies a stratified fallback (`4,000` train / `1,000` test) so `Run all` still completes cleanly under 20 minutes.
+
+#### Option B — Local Command Line (`Python 3.10+` with PyTorch & scikit-learn)
+Install standard scientific packages if not already present (`pip install numpy pandas scikit-learn matplotlib Pillow PyYAML torch torchvision`), then run from the repository root:
+
+```bash
+# Full 27,000-image reproduction (EDA + all .npy extractions + 9 main configs + 9 ablations + error analysis)
+python -m modules.image.experiments
+
+# Main 9-config grid only (skip ablations)
+python -m modules.image.experiments --skip-ablations
+
+# Fast 20-second end-to-end smoke check on a stratified subsample
+python -m modules.image.experiments --subsample 200 --test-subsample 100 --skip-eda --skip-ablations
+```
+
+### 5. Headline Task 3 Results Summary (`seed=42`, `21,600` Train / `5,400` Test)
+
+| Paradigm / Configuration | Dim (`→ PCA`) | 5-Fold CV Macro-F1 | Held-Out Test Macro-F1 | Held-Out Test Acc |
+|---|---|---:|---:|---:|
+| `HOG (64×64) + StandardScaler + PCA(90%) + LR` *(Traditional)* | `1764 → 344` | `0.5901` | `0.5923` | `61.11%` |
+| `ResNet-50 (224×224) + StandardScaler + LR` *(CNN)* | `2048` | `0.9582` | `0.9570` | `95.83%` |
+| `EfficientNet-B0 (224×224) + StandardScaler + LR` *(CNN)* | `1280` | `0.9591` | `0.9580` | `95.96%` |
+| `ViT-B/16 (224×224) + StandardScaler + LR` *(Main Grid #1)* | `768` | `0.9643` | `0.9663` | `96.76%` |
+| **`ViT-B/16 (224×224) + StandardScaler + PCA(95%) + RBF-SVM`** *(Overall #1)* | **`768 → 423`** | **`0.9680`** | **`0.9718`** | **`97.28%`** |
+
+Full experimental tables, fold stability statistics, per-class `HOG` behavior, and failure-mode analyses are documented in [reports/image_report.md](reports/image_report.md).
