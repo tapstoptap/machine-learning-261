@@ -9,7 +9,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
-from sklearn.svm import LinearSVC
+from sklearn.svm import LinearSVC, SVC
 
 from modules.common.features import save_features
 from modules.image.features import ensure_split_features, extract_backbone_arrays
@@ -72,8 +72,8 @@ def build_pipeline(cfg: dict) -> Pipeline:
 
     if kind == "lr":
         model = LogisticRegression(
-            tol=float(model_cfg.get("tol", 1e-3)),
-            max_iter=int(model_cfg.get("max_iter", 800)),
+            tol=float(model_cfg.get("tol", 1e-4)),
+            max_iter=int(model_cfg.get("max_iter", 1500)),
             class_weight=class_weight,
             random_state=seed,
         )
@@ -82,6 +82,16 @@ def build_pipeline(cfg: dict) -> Pipeline:
             dual=bool(model_cfg.get("dual", True)),
             tol=float(model_cfg.get("tol", 1e-2)),
             max_iter=int(model_cfg.get("max_iter", 800)),
+            class_weight=class_weight,
+            random_state=seed,
+        )
+    elif kind == "rbf_svm":
+        model = SVC(
+            kernel="rbf",
+            gamma=model_cfg.get("gamma", "scale"),
+            tol=float(model_cfg.get("tol", 1e-2)),
+            cache_size=float(model_cfg.get("cache_size", 500)),
+            max_iter=int(model_cfg.get("max_iter", -1)),
             class_weight=class_weight,
             random_state=seed,
         )
@@ -96,7 +106,7 @@ def build_pipeline(cfg: dict) -> Pipeline:
             random_state=seed,
         )
     else:
-        raise ValueError(f"Unsupported image classifier {kind!r}; expected 'lr', 'svm', or 'rf'.")
+        raise ValueError(f"Unsupported image classifier {kind!r}; expected 'lr', 'svm', 'rbf_svm', or 'rf'.")
 
     return Pipeline(
         [

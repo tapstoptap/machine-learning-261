@@ -1,9 +1,10 @@
-"""Pretrained CNN feature extraction and .npy persistence for Task 3 (Image)."""
+"""Pretrained CNN/ViT and classical HOG feature extraction + .npy persistence for Task 3."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -47,8 +48,8 @@ class _CompactRGBDataset(Dataset):
         return torch.from_numpy(arr)
 
 
-def load_backbone(backbone: str, device: torch.device) -> tuple[nn.Module, int]:
-    """Load a frozen ImageNet-pretrained CNN trunk returning penultimate embeddings."""
+def load_backbone(backbone: str, device: torch.device, resize: int = 224) -> tuple[nn.Module, int]:
+    """Load a frozen ImageNet-pretrained CNN or Vision Transformer trunk."""
     if backbone == "resnet50":
         net = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
         net.fc = nn.Identity()
@@ -57,15 +58,72 @@ def load_backbone(backbone: str, device: torch.device) -> tuple[nn.Module, int]:
         net = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1)
         net.classifier = nn.Identity()
         dim = 1280
+    elif backbone == "vit_b_16":
+        if resize != 224:
+            raise ValueError(f"vit_b_16 requires feature.resize=224 (got {resize}).")
+        net = models.vit_b_16(weights=models.ViT_B_16_Weights.IMAGENET1K_V1)
+        net.heads = nn.Identity()
+        dim = 768
     else:
         raise ValueError(
-            f"Unsupported backbone {backbone!r} in Minimum Pass. "
-            "Supported: 'resnet50', 'efficientnet_b0'."
+            f"Unsupported backbone {backbone!r}. "
+            "Supported: 'resnet50', 'efficientnet_b0', 'vit_b_16', 'hog'."
         )
     net.eval()
     for param in net.parameters():
         param.requires_grad_(False)
     return net.to(device), dim
+
+
+def _compute_hog_batch(
+    x_rgb: torch.Tensor,
+    cell_size: int = 8,
+    nbins: int = 9,
+    eps: float = 1e-5,
+) -> torch.Tensor:
+    """Vectorized Dalal-Triggs HOG (unsigned 0..pi gradients, 8x8 cells, 2x2 L2-Hys blocks)."""
+    # x_rgb: (B, 3, H, W) in [0, 1]
+    gray = 0.2989 * x_rgb[:, 0] + 0.5870 * x_rgb[:, 1] + 0.1140 * x_rgb[:, 2]
+    bsz, height, width = gray.shape
+    if height % cell_size != 0 or width % cell_size != 0:
+        raise ValueError(f"HOG image size {(height, width)} must be divisible by cell_size={cell_size}.")
+
+    padded = F.pad(gray.unsqueeze(1), (1, 1, 1, 1), mode="replicate").squeeze(1)
+    gx = padded[:, 1:-1, 2:] - padded[:, 1:-1, :-2]
+    gy = padded[:, 2:, 1:-1] - padded[:, :-2, 1:-1]
+
+    mag = torch.hypot(gx, gy)
+    angle = torch.remainder(torch.atan2(gy, gx), math.pi)
+    bin_coord = angle * (nbins / math.pi)
+    b0 = torch.floor(bin_coord).to(torch.long) % nbins
+    b1 = (b0 + 1) % nbins
+    w1 = bin_coord - torch.floor(bin_coord)
+    w0 = 1.0 - w1
+
+    ncy, ncx = height // cell_size, width // cell_size
+    mag_cells = mag.view(bsz, ncy, cell_size, ncx, cell_size).permute(0, 1, 3, 2, 4).reshape(bsz, ncy, ncx, -1)
+    b0_cells = b0.view(bsz, ncy, cell_size, ncx, cell_size).permute(0, 1, 3, 2, 4).reshape(bsz, ncy, ncx, -1)
+    b1_cells = b1.view(bsz, ncy, cell_size, ncx, cell_size).permute(0, 1, 3, 2, 4).reshape(bsz, ncy, ncx, -1)
+    w0_cells = w0.view(bsz, ncy, cell_size, ncx, cell_size).permute(0, 1, 3, 2, 4).reshape(bsz, ncy, ncx, -1)
+    w1_cells = w1.view(bsz, ncy, cell_size, ncx, cell_size).permute(0, 1, 3, 2, 4).reshape(bsz, ncy, ncx, -1)
+
+    cell_hist = torch.zeros((bsz, ncy, ncx, nbins), device=x_rgb.device, dtype=torch.float32)
+    cell_hist.scatter_add_(3, b0_cells, mag_cells * w0_cells)
+    cell_hist.scatter_add_(3, b1_cells, mag_cells * w1_cells)
+
+    blocks = torch.cat(
+        [
+            cell_hist[:, :-1, :-1, :],
+            cell_hist[:, :-1, 1:, :],
+            cell_hist[:, 1:, :-1, :],
+            cell_hist[:, 1:, 1:, :],
+        ],
+        dim=-1,
+    )
+    blocks = blocks / torch.sqrt(blocks.square().sum(dim=-1, keepdim=True) + eps * eps)
+    blocks = torch.clamp(blocks, max=0.2)
+    blocks = blocks / torch.sqrt(blocks.square().sum(dim=-1, keepdim=True) + eps * eps)
+    return blocks.reshape(bsz, -1)
 
 
 def select_device(cfg: dict) -> torch.device:
@@ -76,18 +134,21 @@ def select_device(cfg: dict) -> torch.device:
 
 
 def extract_backbone_arrays(paths: Sequence[str], cfg: dict) -> tuple[np.ndarray, float]:
-    """Run batched frozen forward passes with batch-level resize/normalize and progress logging."""
+    """Run batched feature extraction (frozen CNN/ViT or vectorized HOG) with progress logging."""
     fcfg = cfg.get("feature") or {}
     backbone = fcfg.get("backbone", "resnet50")
-    resize = int(fcfg.get("resize", 224))
-    normalize = fcfg.get("normalize", "imagenet")
+    default_resize = 64 if backbone == "hog" else 224
+    resize = int(fcfg.get("resize", default_resize))
+    normalize = "none" if backbone == "hog" else fcfg.get("normalize", "imagenet")
     if normalize not in {"imagenet", "none", None}:
         raise ValueError(f"Unsupported feature.normalize={normalize!r}; expected 'imagenet' or 'none'.")
 
     device = select_device(cfg)
-    use_amp = device.type == "cuda"
-    default_bs = 512 if use_amp else 128
+    use_amp = device.type == "cuda" and backbone != "hog"
+    default_bs = 256 if backbone == "vit_b_16" else (512 if device.type == "cuda" else 128)
     batch_size = int(fcfg.get("batch_size", default_bs))
+    if backbone == "vit_b_16":
+        batch_size = min(batch_size, 256)
     default_workers = 0 if os.name == "nt" else 2
     num_workers = int(fcfg.get("num_workers", default_workers))
 
@@ -96,14 +157,19 @@ def extract_backbone_arrays(paths: Sequence[str], cfg: dict) -> tuple[np.ndarray
         "batch_size": batch_size,
         "shuffle": False,
         "num_workers": num_workers,
-        "pin_memory": use_amp,
+        "pin_memory": (device.type == "cuda"),
     }
     if num_workers > 0:
         loader_kwargs["persistent_workers"] = True
         loader_kwargs["prefetch_factor"] = 4
     loader = DataLoader(dataset, **loader_kwargs)
 
-    model, expected_dim = load_backbone(backbone, device)
+    if backbone == "hog":
+        model = None
+        expected_dim = ((resize // 8) - 1) * ((resize // 8) - 1) * 36
+    else:
+        model, expected_dim = load_backbone(backbone, device, resize=resize)
+
     mean_t = torch.tensor(IMAGENET_MEAN, device=device, dtype=torch.float32).view(1, 3, 1, 1)
     std_t = torch.tensor(IMAGENET_STD, device=device, dtype=torch.float32).view(1, 3, 1, 1)
 
@@ -116,20 +182,22 @@ def extract_backbone_arrays(paths: Sequence[str], cfg: dict) -> tuple[np.ndarray
     start = time.perf_counter()
     with torch.inference_mode():
         for b_idx, batch_u8 in enumerate(loader, start=1):
-            # Transfer compact (B, 64, 64, 3) uint8 -> (B, 3, H, W) float32 on target device
-            x = batch_u8.to(device, non_blocking=use_amp).permute(0, 3, 1, 2).to(torch.float32).div_(255.0)
+            x = batch_u8.to(device, non_blocking=(device.type == "cuda")).permute(0, 3, 1, 2).to(torch.float32).div_(255.0)
             if x.shape[-2] != resize or x.shape[-1] != resize:
                 x = F.interpolate(x, size=(resize, resize), mode="bilinear", align_corners=False, antialias=True)
-            if normalize == "imagenet":
-                x = (x - mean_t) / std_t
-            with torch.amp.autocast(device_type=device.type, enabled=use_amp):
-                feats = model(x)
+            if backbone == "hog":
+                feats = _compute_hog_batch(x)
+            else:
+                if normalize == "imagenet":
+                    x = (x - mean_t) / std_t
+                with torch.amp.autocast(device_type=device.type, enabled=use_amp):
+                    feats = model(x)
             chunks.append(feats.float().cpu().numpy())
             seen_imgs += int(batch_u8.shape[0])
             if b_idx == 1 or b_idx % log_step == 0 or b_idx == n_batches:
                 dt = max(time.perf_counter() - start, 1e-6)
                 print(
-                    f"  [{backbone} | {device.type}] {seen_imgs:,}/{n_total:,} images "
+                    f"  [{backbone} r{resize} | {device.type}] {seen_imgs:,}/{n_total:,} images "
                     f"({100.0 * seen_imgs / max(n_total, 1):.0f}%) — {seen_imgs / dt:.0f} img/s"
                 )
     elapsed = time.perf_counter() - start
@@ -148,8 +216,9 @@ def feature_stem(cfg: dict, split_name: str) -> str:
     """Build a deterministic cache key encoding all embedding-affecting config options."""
     fcfg = cfg.get("feature") or {}
     backbone = fcfg.get("backbone", "resnet50")
-    resize = int(fcfg.get("resize", 224))
-    norm = fcfg.get("normalize") or "none"
+    default_resize = 64 if backbone == "hog" else 224
+    resize = int(fcfg.get("resize", default_resize))
+    norm = "none" if backbone == "hog" else (fcfg.get("normalize") or "none")
     seed = int(cfg.get("seed", 42))
 
     parts = [backbone, f"r{resize}", str(norm)]
@@ -184,7 +253,13 @@ def _update_manifest(entry_key: str, metadata: dict) -> None:
 def ensure_split_features(cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Load cached train/test .npy embeddings (or extract & save them) with strict alignment checks."""
     train_df, test_df = get_splits(cfg)
-    release_urls = (cfg.get("feature") or {}).get("release_urls") or {}
+    fcfg = cfg.get("feature") or {}
+    backbone = fcfg.get("backbone", "resnet50")
+    default_resize = 64 if backbone == "hog" else 224
+    resize = int(fcfg.get("resize", default_resize))
+    norm = "none" if backbone == "hog" else fcfg.get("normalize", "imagenet")
+
+    release_urls = fcfg.get("release_urls") or {}
     manifest = _read_manifest().get("files", {})
 
     arrays: dict[str, np.ndarray] = {}
@@ -213,9 +288,9 @@ def ensure_split_features(cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray
                 f"{stem}.npy",
                 {
                     "split": split_name,
-                    "backbone": (cfg.get("feature") or {}).get("backbone", "resnet50"),
-                    "resize": int((cfg.get("feature") or {}).get("resize", 224)),
-                    "normalize": (cfg.get("feature") or {}).get("normalize", "imagenet"),
+                    "backbone": backbone,
+                    "resize": resize,
+                    "normalize": norm,
                     "shape": list(feats.shape),
                     "dtype": str(feats.dtype),
                     "bytes": int(npy_path.stat().st_size),

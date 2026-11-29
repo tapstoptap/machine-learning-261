@@ -1,0 +1,95 @@
+# Task 3 (Image) — Controlled Ablation Suite on EuroSAT RGB
+# Tests: (1) Traditional handcrafted HOG baseline (linear vs nonlinear RBF-SVM),
+#        (2) Spatial input resize sensitivity (64x64 vs 128x128 vs 224x224 on EfficientNet-B0),
+#        (3) Downstream Scaling (Standard vs MinMax[0,1] vs MinMax[-1,1]), PCA (90%, 95%),
+#            and nonlinear RBF-SVM on the top CV backbone (ViT-B/16, 768-d).
+seed: 42
+cv: 5
+subsample: null
+
+data:
+  url: "https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip?download=1"
+  filename: "EuroSAT_RGB.zip"
+  test_size: 0.2
+
+feature:
+  backbone: vit_b_16
+  resize: 224
+  normalize: imagenet
+  batch_size: 512
+
+scaler:
+  type: standard
+
+pca:
+  variance: null
+
+model:
+  type: lr
+  params:
+    C: [0.003, 0.01, 0.1]
+
+experiments:
+  # Group 1: Classical Computer Vision Baseline (Dalal-Triggs HOG on native 64x64 patches -> 1764-d)
+  - group: traditional_baseline
+    name: "HOG (64x64) + Standard + LR"
+    overrides:
+      feature: {backbone: hog, resize: 64, normalize: none}
+      pca: {variance: null}
+      model: {type: lr, tol: 0.0005, params: {C: [0.003, 0.01, 0.1]}}
+
+  - group: traditional_baseline
+    name: "HOG (64x64) + Standard + PCA(90%) + LR"
+    overrides:
+      feature: {backbone: hog, resize: 64, normalize: none}
+      pca: {variance: 0.90}
+      model: {type: lr, tol: 0.0005, params: {C: [0.003, 0.01, 0.1]}}
+
+  # Group 2: Spatial Resize Resolution Sensitivity (native 64x64 vs 128x128 vs 224x224 on CNN)
+  - group: resize
+    name: "EfficientNet-B0 (64x64) + LR"
+    overrides:
+      feature: {backbone: efficientnet_b0, resize: 64, normalize: imagenet}
+      model: {type: lr, params: {C: [0.003, 0.01, 0.1]}}
+
+  - group: resize
+    name: "EfficientNet-B0 (128x128) + LR"
+    overrides:
+      feature: {backbone: efficientnet_b0, resize: 128, normalize: imagenet}
+      model: {type: lr, params: {C: [0.003, 0.01, 0.1]}}
+
+  # Group 3: Downstream Scaling, PCA Dimensionality Reduction & Nonlinear RBF-SVM (on CV #1 ViT-B/16)
+  - group: preprocessing
+    name: "ViT-B/16 + MinMax[0,1] + LR"
+    overrides:
+      scaler: {type: minmax, feature_range: [0, 1]}
+      pca: {variance: null}
+      model: {type: lr, params: {C: [0.01, 0.1, 1.0]}}
+
+  - group: preprocessing
+    name: "ViT-B/16 + MinMax[-1,1] + LR"
+    overrides:
+      scaler: {type: minmax, feature_range: [-1, 1]}
+      pca: {variance: null}
+      model: {type: lr, params: {C: [0.003, 0.01, 0.1]}}
+
+  - group: preprocessing
+    name: "ViT-B/16 + Standard + PCA(90%) + LR"
+    overrides:
+      scaler: {type: standard}
+      pca: {variance: 0.90}
+      model: {type: lr, params: {C: [0.003, 0.01, 0.1]}}
+
+  - group: preprocessing
+    name: "ViT-B/16 + Standard + PCA(95%) + LR"
+    overrides:
+      scaler: {type: standard}
+      pca: {variance: 0.95}
+      model: {type: lr, params: {C: [0.003, 0.01, 0.1]}}
+
+  - group: preprocessing
+    name: "ViT-B/16 + Standard + PCA(95%) + RBF-SVM"
+    overrides:
+      scaler: {type: standard}
+      pca: {variance: 0.95}
+      model: {type: rbf_svm, params: {C: [2.0, 5.0]}}

@@ -1,5 +1,6 @@
-# Task 3 (Image) — Minimum Required Configuration on EuroSAT RGB
-# Tuned for fast (<10 min) execution on free Google Colab (T4 GPU + 2 vCPUs).
+# Task 3 (Image) — Main Backbone x Classifier Grid on EuroSAT RGB
+# Compares two CNN families (ResNet-50, EfficientNet-B0) and a Vision Transformer (ViT-B/16)
+# across Logistic Regression, Linear SVM, and Random Forest using 5-fold Stratified CV.
 seed: 42
 cv: 5
 subsample: null
@@ -10,7 +11,7 @@ data:
   test_size: 0.2
 
 feature:
-  backbone: resnet50          # resnet50 (2048-d) | efficientnet_b0 (1280-d)
+  backbone: resnet50          # resnet50 (2048-d) | efficientnet_b0 (1280-d) | vit_b_16 (768-d) | hog (1764-d)
   resize: 224                 # configurable target resize dimension
   normalize: imagenet         # imagenet | none
   batch_size: 512
@@ -30,6 +31,7 @@ grid:
   feature.backbone:
     - resnet50
     - efficientnet_b0
+    - vit_b_16
   model:
     - type: lr
       params:
