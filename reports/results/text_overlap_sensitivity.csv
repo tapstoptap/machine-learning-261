@@ -1,0 +1,6 @@
+representation,classifier,official_test_n,official_test_f1_macro,non_overlap_test_n,overlap_count,non_overlap_accuracy,non_overlap_f1_macro,delta_f1_macro,is_synthetic
+tfidf,lr,7600,0.892319,7590,10,0.892622,0.892302,-1.7e-05,False
+minilm,lr,7600,0.885542,7590,10,0.885639,0.885515,-2.7e-05,False
+tfidf,svm,7600,0.89657,7590,10,0.896706,0.896424,-0.000146,False
+tfidf,nb,7600,0.896219,7590,10,0.896574,0.896207,-1.2e-05,False
+minilm,svm,7600,0.887441,7590,10,0.887615,0.887417,-2.4e-05,False

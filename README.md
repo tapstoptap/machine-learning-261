@@ -31,7 +31,7 @@ Each notebook installs any extra libraries, downloads its data from a public lin
 | Task | Dataset | Notebook | Colab link |
 |---|---|---|---|
 | T1 Tabular | UCI Bank Marketing (draft) | TBD | TBD |
-| T2 Text | AG News (draft) | TBD | TBD |
+| T2 Text | AG News | [notebooks/task2_text.ipynb](notebooks/task2_text.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t2/ag/notebooks/task2_text.ipynb) |
 | T3 Image | EuroSAT RGB (draft) | TBD | TBD |
 
 ## Project structure

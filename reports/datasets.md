@@ -4,7 +4,7 @@ Each owner **keeps or swaps** their draft by **Sat 28 Nov, 15:00** (GMT+7).
 
 The instructor leaves the choice to the team, and using the same dataset as another team is fine. The **preprocessing must be solid and must not duplicate another team's**, so treat the ideas below as a starting point and justify your own decisions.
 
-Figures below were checked on the downloaded files, except where marked "unverified". Downloads were tested from one local machine, **not yet in Colab**.
+Figures below were checked on the downloaded files, except where marked "unverified". See each task's section for its download and Colab verification status.
 
 ## T1 Tabular — owner: Khanh
 
@@ -28,24 +28,20 @@ Figures below were checked on the downloaded files, except where marked "unverif
 
 ## T2 Text — owner: Quang
 
-**Draft: AG News**
+**Confirmed: AG News**
 - Links: https://huggingface.co/datasets/fancyzhx/ag_news/resolve/main/data/train-00000-of-00001.parquet and https://huggingface.co/datasets/fancyzhx/ag_news/resolve/main/data/test-00000-of-00001.parquet
-- 120,000 train and 7,600 test texts, 4 balanced classes, columns `text` and `label`
-- Training texts: median 37 words, maximum 177, no exact duplicates
+- Verified in fresh Colab runtime (`t2/test_colab` at `b3d6ff9af8ee6de049fba25f7956dc9e7558109b`): `120,000` train (`sha256: fc508d6...`) and `7,600` test (`sha256: 71de87e...`) texts, 4 balanced classes (`0: World`, `1: Sports`, `2: Business`, `3: Sci/Tech`), columns `text` and `label`.
+- Training texts (`120,000` raw survey): median `37` words, maximum `177`, `0` exact raw duplicates; cleaned `20,000`-row report subset: median `37` words, mean `37.28`, maximum `147`.
 
 **Why**
-- Short texts keep embedding extraction fast.
-- Balanced classes and an official test split make the traditional vs embedding comparison clean.
-- The raw text is visibly noisy, which gives preprocessing real work.
+- Short texts keep frozen MiniLM embedding extraction fast with `0.0%` truncation observed on the `1,024`-row preflight sample (`max=161` <= `256` tokens).
+- Balanced classes and an official `7,600`-row test split make the TF-IDF vs. MiniLM comparison clean.
+- Raw texts contain measurable noise (`#39;` in `29,696` rows, HTML entities in `5,243` rows, backslashes in `13,146` rows, wire tags `(Reuters)` in `12,801` and `(AP)` in `8,290`), motivating deterministic cleaning in `modules/text/cleaning.py`.
 
-**Handle**
-- Subsample the training set (about 20k, stratified) and keep the official test set.
-- Artifacts among the 120,000 training texts: `#39;` in 29,696, leftover HTML entities in 5,294, backslashes in 13,146.
-- Source tags `(Reuters)` (12,801) and `(AP)` (8,290) may hint at the class.
-
-**Preprocessing ideas:** repair entities and backslashes; remove source tags (config switch); stopword and n-gram options.
-
-**Swap: 20 Newsgroups** — `sklearn.datasets.fetch_20newsgroups` (download file: https://ndownloader.figshare.com/files/5975967). 20 classes and longer documents (unverified here). Harder and richer, but remove headers, footers and quotes to avoid leakage, and expect to handle token limits for embeddings.
+**Handled in `modules/text/` and `configs/text*.yaml`**
+- Stratified `20,000`-row training subset (`5,000`/class, `seed=42`) and full `7,600`-row official test split in canonical ascending `row_index` order (`modules/text/data.py`).
+- Deterministic cleaner (`modules/text/cleaning.py`) repairs malformed numeric entities, narrows HTML tag stripping (preserving `x<y and z>w` and `<MSFT.O>`), normalizes backslashes/possessives, and removes configurable wire tags (`strip_source_tags: true`) while preserving prose like `AP - a course` and `AP-based`.
+- Compares TF-IDF (`[1, 1]`/`[1, 2]`, stopwords on/off inside sklearn `Pipeline`) and frozen `all-MiniLM-L6-v2` embeddings (`float32` `.npy` cached under `features/text/`) across 5-fold stratified CV (`seed=42`). Report details in `reports/t2_text.md`.
 
 ## T3 Image — owner: Minh
 

@@ -1,0 +1,93 @@
+{
+  "dataset": "ag_news",
+  "source_sha256": {
+    "train": "fc508d6d9868594e3da960a8cfeb63ab5a4746598b93428c224397080c1f52ee",
+    "test": "71de87ec66bc5737752a2502204dfa6d7fe9856ade3ea444dc6317789a4f13fb"
+  },
+  "seed": 42,
+  "train_size": 20000,
+  "test_size": 7600,
+  "splits": {
+    "train": {
+      "count": 20000,
+      "row_index_sha256": "2c6f0584548ea89a301d8fe2938741baf83a74ea4b734f9d9bef5b7fea424176",
+      "label_sha256": "5970b88e0cfee4f7d00b72801d5ebe6da42ee53d6b71feb1639f34ac177b4f18",
+      "row_index_head": [
+        9,
+        11,
+        24,
+        30,
+        33
+      ],
+      "row_index_tail": [
+        119969,
+        119974,
+        119975,
+        119976,
+        119995
+      ],
+      "shape": [
+        20000,
+        384
+      ],
+      "dtype": "float32",
+      "array_sha256": "8295287bf24ec87435351ca22ee327f73c69a3382650f2c01d58537fc57cdf24"
+    },
+    "test": {
+      "count": 7600,
+      "row_index_sha256": "1e351b93e66b2c396c24d7f486471074f2888927c382a6e7fad676b7d59a135e",
+      "label_sha256": "b426f470a58977a5af204df3bb28d647a4e4f7248a225ff1ee4e1817728180be",
+      "row_index_head": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "row_index_tail": [
+        7595,
+        7596,
+        7597,
+        7598,
+        7599
+      ],
+      "shape": [
+        7600,
+        384
+      ],
+      "dtype": "float32",
+      "array_sha256": "3cfd0df2eb948d5cf559ad7a37a3bc8fd62ba5ba8f2ba9839cbce6839777e4e9"
+    }
+  },
+  "preprocessing": {
+    "cleaning_enabled": true,
+    "cleaning_params": {
+      "repair_entities": true,
+      "strip_html_tags": true,
+      "fix_backslashes": true,
+      "fix_possessives": true,
+      "strip_source_tags": true
+    },
+    "implementation_sha256": "48b5344fcd1ce096b32e7d0ef49458b229adf328feb4e56175ac54cc86e60ceb"
+  },
+  "encoder": {
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "encoder_kind": "sentence_transformer",
+    "batch_size": 64,
+    "device": "cpu",
+    "max_seq_length": 256,
+    "normalize_embeddings": false,
+    "dtype": "float32",
+    "frozen": true
+  },
+  "files": {
+    "train": "/content/machine-learning-261/features/text/ag_news_minilm_train.npy",
+    "test": "/content/machine-learning-261/features/text/ag_news_minilm_test.npy"
+  },
+  "timings_s": {
+    "model_load_s": 1.889667232000022,
+    "encode_train_s": 592.4586654279999,
+    "encode_test_s": 226.62003282299997,
+    "encode_total_s": 819.0786982509999
+  }
+}

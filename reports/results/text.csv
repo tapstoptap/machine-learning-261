@@ -1,0 +1,6 @@
+config_id,profile,representation,classifier,ngram_range,stop_words,best_params,train_size,test_size,cv_f1_macro,test_accuracy,test_precision_macro,test_recall_macro,test_f1_macro,test_f1_weighted,model_load_time_s,encode_time_s,train_time_s,cv_search_time_s,confusion_matrix,is_synthetic
+1,report,tfidf,lr,"[1, 2]","""english""","{""model__C"": 1.0}",20000,7600,0.902714,0.892632,0.892259,0.892632,0.892319,0.892319,0.0,0.0,6.0652,55.0761,reports/figures/text_cm_01_tfidf_lr.png,False
+2,report,minilm,lr,n/a,n/a,"{""model__C"": 1.0}",20000,7600,0.890391,0.885658,0.885578,0.885658,0.885542,0.885542,1.8897,819.0787,5.8332,24.2622,reports/figures/text_cm_02_minilm_lr.png,False
+3,report,tfidf,svm,"[1, 2]","""english""","{""model__C"": 1.0}",20000,7600,0.904536,0.896842,0.896659,0.896842,0.89657,0.89657,0.0,0.0,2.123,34.7357,reports/figures/text_cm_03_tfidf_svm.png,False
+4,report,tfidf,nb,"[1, 2]","""english""","{""model__alpha"": 0.5}",20000,7600,0.902083,0.896579,0.89622,0.896579,0.896219,0.896219,0.0,0.0,1.7108,22.4482,reports/figures/text_cm_04_tfidf_nb.png,False
+5,report,minilm,svm,n/a,n/a,"{""model__C"": 1.0}",20000,7600,0.892969,0.887632,0.887512,0.887632,0.887441,0.887441,1.8897,819.0787,5.5185,52.0215,reports/figures/text_cm_05_minilm_svm.png,False
