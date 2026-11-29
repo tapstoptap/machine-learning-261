@@ -25,6 +25,24 @@ from modules.image.data import get_splits
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 MANIFEST_PATH = FEATURE_DIR / "image" / "manifest.json"
+_RELEASE_BASE = "https://github.com/tapstoptap/machine-learning-261/releases/download/t3-features-v1"
+DEFAULT_RELEASE_URLS = {
+    stem: f"{_RELEASE_BASE}/{stem}.npy"
+    for stem in (
+        "resnet50_r224_imagenet_train",
+        "resnet50_r224_imagenet_test",
+        "efficientnet_b0_r224_imagenet_train",
+        "efficientnet_b0_r224_imagenet_test",
+        "efficientnet_b0_r128_imagenet_train",
+        "efficientnet_b0_r128_imagenet_test",
+        "efficientnet_b0_r64_imagenet_train",
+        "efficientnet_b0_r64_imagenet_test",
+        "vit_b_16_r224_imagenet_train",
+        "vit_b_16_r224_imagenet_test",
+        "hog_r64_none_train",
+        "hog_r64_none_test",
+    )
+}
 
 _ARRAY_MEM_CACHE: dict[tuple[str, str], np.ndarray] = {}
 
@@ -259,7 +277,7 @@ def ensure_split_features(cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray
     resize = int(fcfg.get("resize", default_resize))
     norm = "none" if backbone == "hog" else fcfg.get("normalize", "imagenet")
 
-    release_urls = fcfg.get("release_urls") or {}
+    release_urls = {**DEFAULT_RELEASE_URLS, **(fcfg.get("release_urls") or {})}
     use_cache_mode = fcfg.get("use_release_cache", "auto")
     device = select_device(cfg)
     allow_release_download = (
@@ -282,6 +300,22 @@ def ensure_split_features(cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray
         if not npy_path.exists() and allow_release_download and stem in release_urls:
             print(f"  [release-cache] Downloading {npy_path.name} from GitHub Release ...", flush=True)
             download(release_urls[stem], npy_path.name, dest_dir=npy_path.parent, timeout=300)
+            if f"{stem}.npy" not in manifest:
+                arr_tmp = load_features("image", stem)
+                _update_manifest(
+                    f"{stem}.npy",
+                    {
+                        "split": split_name,
+                        "backbone": backbone,
+                        "resize": resize,
+                        "normalize": norm,
+                        "shape": list(arr_tmp.shape),
+                        "dtype": str(arr_tmp.dtype),
+                        "bytes": int(npy_path.stat().st_size),
+                        "rel_paths_sha256": expected_hash,
+                        "source": "github_release_t3-features-v1",
+                    },
+                )
 
         cached_meta = manifest.get(f"{stem}.npy")
         needs_extract = not npy_path.exists()
