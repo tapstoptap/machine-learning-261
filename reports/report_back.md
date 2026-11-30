@@ -17,6 +17,19 @@
 | Nguyễn Minh Quang | 2453052 | T2: dataset survey and data contract, loader and cleaning, TF-IDF and MiniLM pipelines, notebook, report section, error and overlap analysis, README reproduction guide | Pull requests #3 and #6 | 100% |
 | Hoang Trong Huy Minh | 2452743 | T3: image EDA, feature extraction, model grid, ablations, error analysis, notebook, report section | Pull request #4 | 100% |
 
+## Collaboration
+
+The team shared work through one public [GitHub repository](https://github.com/tapstoptap/machine-learning-261) from 28 to 30 November 2026. The shared code and each task were developed on separate branches and brought into `main` through pull requests, which the team leader merged. Merging the task branches produced conflicts only in shared files (the README, dataset notes, contribution log and feature list), resolved by keeping every task's content. Each member's work is recorded in `reports/contribution_log.md`.
+
+<!-- caption: Branches, pull requests and commits by member -->
+
+| Member | GitHub account | Branch | Pull requests | Commits (merge commits excluded) |
+|---|---|---|---|---|
+| Nguyen Minh Phuc | tapstoptap | `common/skeleton`, `main` | [#1](https://github.com/tapstoptap/machine-learning-261/pull/1); opened [#4](https://github.com/tapstoptap/machine-learning-261/pull/4) | `284c393`, `196304b`, `cd4d766`, `3706594`, `bc5e46c` (28 Nov); integration and report commits (30 Nov) |
+| Nguyễn Cáp Quốc Khánh | KhanhQuoc2926 | `t1/bank-marketing` | [#2](https://github.com/tapstoptap/machine-learning-261/pull/2) | 5 commits, `caa9357` to `ba377dc` (28 Nov) |
+| Nguyễn Minh Quang | quangnguyencomeng | `t2/ag` | [#3](https://github.com/tapstoptap/machine-learning-261/pull/3), [#6](https://github.com/tapstoptap/machine-learning-261/pull/6) | `b3d6ff9` (28 Nov), `d037dec`, `0ab7cb4` (30 Nov) |
+| Hoang Trong Huy Minh | HminhHminh | `t3/eurosat` | [#4](https://github.com/tapstoptap/machine-learning-261/pull/4) | 10 commits, `b65fcc5` to `b7101e4` (28 and 29 Nov) |
+
 # References
 
 1. S. Moro, P. Cortez and P. Rita, "A data-driven approach to predict the success of bank telemarketing", *Decision Support Systems*, 2014. doi:10.1016/j.dss.2014.03.001.

@@ -198,7 +198,9 @@ def unbroken(cell, bold=False):
             pieces = [p[:10] for p in re.split(r"(?<=[/_.,\-=:(\[ ])", text)]
         else:
             pieces = re.split(r"[ /]|(?<=-)", text)
-        longest = max([longest] + [len(p.strip()) for p in pieces])
+        # long plain words get extra room so that they are not hyphenated
+        wide = 1.2 if part.type != "code_inline" else 1
+        longest = max([longest] + [len(p.strip()) * (wide if len(p.strip()) >= 15 and "@" not in p else 1) for p in pieces])
     return longest * (1.15 if bold else 1)
 
 

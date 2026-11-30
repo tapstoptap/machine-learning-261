@@ -46,7 +46,7 @@ configs/      experiment configs (YAML)
 notebooks/    Colab notebooks, one per task
 modules/      Python modules: common/, tabular/, text/, image/
 features/     extracted features and links to large files
-reports/      figures, results, meeting minutes, contribution log, PDF report and its LaTeX source
+reports/      figures, results, contribution log, PDF report and its LaTeX source
 ```
 See [WORKFLOW.md](WORKFLOW.md) for the team plan.
 
