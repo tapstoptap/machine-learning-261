@@ -6,6 +6,8 @@ Ho Chi Minh City University of Technology, VNU-HCM, Faculty of Computer Science 
 
 **Instructor:** Dr. Truong Vinh Lan
 
+<!-- caption: Group members and tasks -->
+
 | Full name | Student ID | Email | Task |
 |---|---|---|---|
 | Nguyen Minh Phuc | 2453005 | phuc.nguyen2453005@hcmut.edu.vn | Team leader |
@@ -14,6 +16,8 @@ Ho Chi Minh City University of Technology, VNU-HCM, Faculty of Computer Science 
 | Hoang Trong Huy Minh | 2452743 | minh.hoangtrong1101@hcmut.edu.vn | T3 Image |
 
 **GitHub repository:** <https://github.com/tapstoptap/machine-learning-261>
+
+<!-- caption: Colab notebooks -->
 
 | Task | Colab notebook |
 |---|---|
@@ -26,6 +30,8 @@ Ho Chi Minh City University of Technology, VNU-HCM, Faculty of Computer Science 
 The goal is to build configurable machine learning pipelines for tabular, text and image data, covering exploratory data analysis (EDA), preprocessing, feature extraction, training and evaluation, then to compare configurations and explain the results. The tabular task also compares a deep learning model, a multilayer perceptron (MLP), against the traditional pipeline.
 
 ## 1.1 Datasets
+
+<!-- caption: Datasets used -->
 
 | Task | Dataset | Samples | Classes | Train / test used | Why chosen |
 |---|---|---|---|---|---|

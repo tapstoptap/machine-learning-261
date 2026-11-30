@@ -27,6 +27,8 @@ A full-archive single-pass audit (`modules/image/eda.py` → `reports/results/im
 - **Exact Duplicate Check:** Byte-level MD5 hashing across all `27,000` files confirmed **`0` exact duplicate images**.
 - **Class Distribution (`reports/figures/image_eda_classes.png`):** Sample counts range from **`2,000`** (`Pasture`, `7.41%`) and **`2,500`** (`Highway`, `Industrial`, `PermanentCrop`, `River`, `9.26%` each) to **`3,000`** (`AnnualCrop`, `Forest`, `HerbaceousVegetation`, `Residential`, `SeaLake`, `11.11%` each), giving a mild **`1.50 : 1` imbalance ratio**. Consequently, **5-fold CV Macro-F1 (`cv_f1_macro`)** is used as the strict model-selection metric so smaller classes such as `Pasture` carry equal weight alongside larger classes.
 
+<!-- caption: Class counts and RGB channel statistics -->
+
 | Land-Cover Class | Images | Share (%) | Red Mean ± Std | Green Mean ± Std | Blue Mean ± Std |
 |---|---:|---:|---|---|---|
 | `AnnualCrop` | 3,000 | 11.11 | 0.5134 ± 0.2429 | 0.4724 ± 0.1311 | 0.4596 ± 0.1047 |
@@ -80,6 +82,8 @@ The Task 3 pipeline (`modules/image/features.py`, `modules/image/pipeline.py`, `
 ### 4.1 Main Backbone × Classifier Grid (`reports/results/image.csv`)
 All 9 configurations below use `224 × 224` ImageNet-normalized inputs, `StandardScaler`, `PCA = None`, and 5-fold Stratified CV on the `21,600` training images (`ranked strictly by cv_f1_macro`):
 
+<!-- caption: Main backbone and classifier grid -->
+
 | Rank | Config | Backbone (`Dim`) | Classifier | Best CV Params | CV Macro-F1 | Test Macro-F1 | Test Weighted-F1 | Test Acc (%) | Search Time (s) |
 |---:|---:|---|---|---|---:|---:|---:|---:|---:|
 | 1 | 7 | `ViT-B/16` (`768`) | `LogisticRegression` | `C = 0.01` | **0.9643** | **0.9663** | **0.9676** | **96.76** | 44.2 |
@@ -96,6 +100,8 @@ All 9 configurations below use `224 × 224` ImageNet-normalized inputs, `Standar
 
 ### 4.2 Controlled Ablation Suite (`reports/results/image_ablation.csv`)
 Holding the train/test split and 5-fold CV partitions fixed, we evaluate three targeted ablation groups:
+
+<!-- caption: Controlled ablation results -->
 
 | ID | Ablation Group | Configuration | Dim → PCA | Best CV Params | CV Macro-F1 | Test Macro-F1 | Test Acc (%) | Search Time (s) |
 |---:|---|---|---|---:|---:|---:|---:|---:|
@@ -138,6 +144,8 @@ Inspecting the `175` held-out test errors of the main-grid winner (`ViT-B/16 + L
 3. **Dataset & Pipeline Scope Limitations:** Public EuroSAT JPEG filenames omit Sentinel-2 acquisition dates and swath coordinates, meaning standard stratified splitting cannot enforce geographic scene-level grouping across adjacent tiles. In addition, frozen ImageNet trunks are neither multispectral nor rotation-equivariant under 90° aerial rotations. Incorporating D4 rotational feature averaging or multispectral Sentinel-2 bands represents a direct avenue for future work.
 
 Most frequent confusions of the same model (`reports/results/image_confused_pairs.csv`):
+
+<!-- caption: Most frequent confusions -->
 
 | True class | Predicted class | Test images | Share of errors |
 |---|---|---:|---:|

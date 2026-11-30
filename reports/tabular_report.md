@@ -91,6 +91,8 @@ The main comparison crosses two scalers, three PCA choices and three models
 (18 configurations), with five grouped stratified CV folds and two candidates
 per configuration (180 CV fits plus full-train refits):
 
+<!-- caption: Searched and fixed model parameters -->
+
 | Model | Searched parameters | Fixed parameters |
 |---|---|---|
 | Logistic regression | C = 0.1, 1.0 | max_iter=1500, class_weight=balanced |
@@ -166,6 +168,8 @@ IDs to audit the exact partitions.
 
 ![Training CV macro F1 by configuration](figures/tabular_cv_comparison.png)
 
+<!-- caption: Main grid results by configuration -->
+
 | ID | Model | Scaler | PCA | CV macro F1 | CV std | Test accuracy | Test macro F1 | Search s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | LR | standard | off | 0.6766 | 0.0066 | 0.8299 | 0.6675 | 17.3 |
@@ -186,6 +190,8 @@ IDs to audit the exact partitions.
 | 16 | LR | minmax | 95% | 0.6534 | 0.0092 | 0.8029 | 0.6462 | 15.7 |
 | 17 | SVM | minmax | 95% | 0.6437 | 0.0102 | 0.7877 | 0.6349 | 16.0 |
 | 18 | RF | minmax | 95% | 0.6893 | 0.0060 | 0.8732 | 0.6861 | 198.0 |
+
+<!-- caption: Traditional model, MLP and baseline -->
 
 | Family | CV macro F1 | Test accuracy | Macro precision | Macro recall | Macro F1 | Weighted F1 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -208,6 +214,8 @@ does not ensure preserving target information, and rotating encoded variables
 can make axis-aligned tree splits less effective. LR and SVM also lose CV macro
 F1 with PCA here. These are observed patterns rather than causal conclusions.
 
+<!-- caption: Unknown handling and class weighting ablation -->
+
 | Unknown handling | Class weights | CV macro F1 | Test accuracy | Test macro F1 |
 | --- | --- | --- | --- | --- |
 | impute | none | 0.6629 | 0.9048 | 0.6690 |
@@ -225,6 +233,8 @@ as diagnostic results; they do not retroactively replace the main-grid winner.
 Saved features have **57 columns**, shapes **(32953,57)** and **(8223,57)**,
 and are float32. Labels, CSV row IDs and the matching preprocessing config
 accompany them. Each file is below 50 MB.
+
+<!-- caption: Confusion matrices of the selected random forest and the MLP -->
 
 | Selected random forest (config 3) | MLP |
 |---|---|

@@ -42,6 +42,8 @@ On the **cleaned `20,000`-row report training subset** (`seed = 42`):
 - **Class balance:** Exactly `5,000` documents (`25.00%`) per class (`World`, `Sports`, `Business`, `Sci/Tech`), matching the balanced test split (`1,900` per class).
 - **Cleaned length distribution:**
 
+<!-- caption: Cleaned length distribution -->
+
 | Metric | Mean | Std | Min | 5% | 25% | Median (50%) | 75% | 95% | Max |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Words** | 37.28 | 10.02 | 8 | 23 | 31 | 37 | 42 | 52 | 147 |
@@ -87,6 +89,8 @@ All **14 configurations** were evaluated using 5-fold cross-validation on the tr
 
 The folds were stratified by class. A post-run audit identified 17 groups of identical cleaned texts that crossed a fold's training and validation boundary, affecting 34 validation examples across the five folds. Separately, 10 official test examples matched cleaned training texts. Section 5 reports the test sensitivity check. The CV scores below come from the original folds and have yet to be verified with folds grouped by cleaned text.
 
+<!-- caption: Training cross-validation of all configurations -->
+
 | Rank | Representation | Classifier | `ngram_range` | `stop_words` | Best Params | CV Macro-F1 | CV Search Time (s) |
 |---:|---|---|---|---|---|---:|---:|
 | 1 | `tfidf` | `svm` | `[1, 2]` | `"english"` | `{"model__C": 1.0}` | 0.904536 | 34.7357 |
@@ -112,6 +116,8 @@ Across all three TF-IDF classifiers, `[1, 2]` (unigrams + bigrams) with English 
 
 The best train-CV configuration for each `(representation, classifier)` pair (`5` models total) was refitted on the `20,000` training examples and evaluated once on the `7,600` official test examples:
 
+<!-- caption: Official test results -->
+
 | Config ID | Representation | Classifier | Selected Features / Params | CV Macro-F1 | Test Accuracy | Test Precision (Macro) | Test Recall (Macro) | Test Macro-F1 | Test Weighted-F1 |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `tfidf` | `lr` | `[1, 2]`, `"english"`, `C=1.0` | 0.902714 | 0.892632 | 0.892259 | 0.892632 | 0.892319 | 0.892319 |
@@ -132,6 +138,8 @@ The best train-CV configuration for each `(representation, classifier)` pair (`5
 ### Measured Stage Timings (CPU Colab Runtime)
 
 Because no single wall-clock timer wrapped the entire notebook session (including `pip install` and plotting), timings are reported separately by measured stage:
+
+<!-- caption: Measured stage timings -->
 
 | Stage / Model | Model Load (s) | Encode Train + Test (s) | CV Grid Search (s) | Final Refit (s) | Notes |
 |---|---:|---:|---:|---:|---|
@@ -154,6 +162,8 @@ Total measured CV search across all 14 configurations was `482.8080 s` (`406.524
 
 All five models exhibit the same primary error structure on the `7,600`-row official test set (`1,900` per class):
 
+<!-- caption: Errors by model -->
+
 | Model | Total Errors | `Sports` Recall (`1`) | `Business -> Sci/Tech` (`2 -> 3`) | `Sci/Tech -> Business` (`3 -> 2`) | `Business <-> Sci/Tech` Share of All Errors |
 |---|---:|---:|---:|---:|---:|
 | `tfidf + lr` | 816 | 1850 / 1900 (97.37%) | 199 | 154 | 353 / 816 (43.26%) |
@@ -164,9 +174,13 @@ All five models exhibit the same primary error structure on the `7,600`-row offi
 
 `Sports` is cleanly separated across every model (`1,850`–`1,861` correct out of `1,900`), whereas **`Business` (`2`) ↔ `Sci/Tech` (`3`) accounts for 43%–46.5% of all errors**. In AG News, earnings reports, M&A coverage, and stock movements of technology firms (e.g., Microsoft, HP, Apple, telecom operators) blend financial vocabulary (`stocks`, `quarter`, `billion`) with technology terms (`software`, `chip`, `internet`), creating genuine topical overlap. Notably, replacing TF-IDF with frozen MiniLM increased `Business <-> Sci/Tech` errors from `341` (`TF-IDF + SVM`) to `388` (`MiniLM + SVM`) and from `353` (`TF-IDF + LR`) to `404` (`MiniLM + LR`). These increases account for `47` of the `70` additional test errors with SVM and `51` of the `53` additional test errors with LR. Secondary confusions occur between `World` (`0`) and `Business` (`2`) (`99`–`121` `World -> Business` errors across models, e.g., macro-economic policy, oil, and trade stories).
 
+<!-- caption: Confusion matrices with logistic regression -->
+
 | TF-IDF + LR | MiniLM + LR |
 |---|---|
 | ![TF-IDF + LR Confusion Matrix](figures/text_cm_01_tfidf_lr.png) | ![MiniLM + LR Confusion Matrix](figures/text_cm_02_minilm_lr.png) |
+
+<!-- caption: Confusion matrices with linear SVM, naive Bayes and MiniLM -->
 
 | TF-IDF + SVM | TF-IDF + NB | MiniLM + SVM |
 |---|---|---|
@@ -175,6 +189,8 @@ All five models exhibit the same primary error structure on the `7,600`-row offi
 ### Exact Train/Test Overlap Sensitivity (`reports/results/text_overlap_sensitivity.csv`)
 
 After cleaning, `10 / 7,600` (`0.13%`) test texts match an exact cleaned text in the `20,000`-row training split, leaving `7,590` non-overlapping test rows. Re-evaluating all five selected models on those `7,590` rows (purely diagnostic; never used for selection) shows negligible change:
+
+<!-- caption: Train/test overlap sensitivity -->
 
 | Representation | Classifier | Official Test Macro-F1 (`n=7,600`) | Non-Overlap Macro-F1 (`n=7,590`) | Delta Macro-F1 |
 |---|---|---:|---:|---:|
