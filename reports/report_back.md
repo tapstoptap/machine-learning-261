@@ -10,7 +10,7 @@
 
 | Member | Student ID | Tasks | Evidence | Contribution |
 |---|---|---|---|---|
-| Nguyen Minh Phuc | 2453005 | Team leader; suggested the datasets | `reports/datasets.md`, commit `cd4d766` | 100% |
+| Nguyen Minh Phuc | 2453005 | Team leader: workflow plan, repository skeleton and shared modules, notebook template, dataset suggestions, merging the task branches, Colab verification runs of all three notebooks, README and combined report | Pull request #1; merges of #1–#4; commit `80935fc` | 100% |
 | Nguyễn Cáp Quốc Khánh | 2452500 | T1: configurable tabular pipeline, EDA, model grid, MLP comparison, ablations, notebook, report section | Pull request #2 | 100% |
 | Nguyễn Minh Quang | 2453052 | T2: dataset survey, cleaning, TF-IDF and MiniLM pipelines, notebook, report section | Pull request #3 | 100% |
 | Hoang Trong Huy Minh | 2452743 | T3: image EDA, feature extraction, model grid, ablations, error analysis, notebook, report section | Pull request #4 | 100% |
