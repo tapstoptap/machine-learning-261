@@ -79,6 +79,102 @@ the `v1.0-submission` code reproduced the metrics.
 
 ---
 
+## Task 2 - Text Classification (`AG News`) Architecture & Reproduction Guide
+
+Task 2 classifies AG News articles into four topics: **World**, **Sports**, **Business**, and **Sci/Tech**. It compares traditional **TF-IDF** features with **frozen `all-MiniLM-L6-v2` embeddings** using Logistic Regression and Linear SVM on the same articles and folds. Multinomial Naive Bayes is also evaluated with nonnegative TF-IDF features.
+
+### 1. Task 2 Directory & Module Structure
+
+```text
+configs/
+  text.yaml                    # Dataset, cleaning, seed, CV, and report/smoke sample sizes
+  text_tfidf.yaml              # N-gram and stopword variants, vectorizer, and classifier grids
+  text_embeddings.yaml         # MiniLM model, encoding settings, and LR/SVM grids
+notebooks/
+  task2_text.ipynb             # Colab front-end from download and EDA to evaluation and export
+modules/text/
+  data.py                     # Public Parquet download, split validation, and stratified sampling
+  cleaning.py                 # Deterministic entity, markup, backslash, and wire-tag cleaning
+  tfidf.py                    # Fold-local vectorization and classifier selection
+  embeddings.py               # Frozen encoding, .npy persistence, cache validation, and CV
+  pipeline.py                 # Shared template entry points
+features/text/
+  ag_news_minilm_train.npy     # float32, 20,000 x 384
+  ag_news_minilm_test.npy      # float32, 7,600 x 384
+  ag_news_minilm_metadata.json # Dataset hashes, split order, preprocessing, and encoder settings
+reports/
+  t2_text.md                  # Full Task 2 report
+  t2_ag_news_survey.md          # Original dataset audit
+  results/text*.csv            # Final metrics, CV selection, and exact-overlap sensitivity
+  figures/text_*.png           # EDA, comparison chart, and confusion matrices
+```
+
+### 2. End-to-End Pipeline Flow & Evaluation Safeguards
+
+```text
+Public AG News train and test Parquet files
+  -> 20,000 stratified training articles (from 120,000) and all 7,600 official test articles
+  -> Deterministic cleaning and training-set EDA
+     |-- TF-IDF fitted inside each CV fold -> Logistic Regression / Linear SVM / Naive Bayes
+     |-- Frozen MiniLM saved and reloaded -> Logistic Regression / Linear SVM
+  -> Select by macro-F1 in shared 5-fold stratified CV on training data
+  -> Refit the best configuration per representation and classifier, then score the official test
+  -> Export CSVs, figures, and MiniLM arrays with metadata
+```
+
+- **Shared data protocol:** Both representations use the same ordered source row IDs, labels, and stratified folds. The report profile uses seed `42`, with `5,000` training and `1,900` test articles per class.
+- **EDA and cleaning:** The notebook summarizes class counts, word and character lengths, and frequent words in the training set. The configurable cleaner repairs formatting artifacts and strips wire-service tags before feature extraction.
+- **Evaluation safeguards:** The TF-IDF vocabulary and IDF weights are fitted on the training portion of each CV fold. MiniLM weights stay frozen, and its embeddings are validated and reloaded before classifier fitting. Hyperparameters are selected using training CV scores.
+- **Exact-text overlap:** After cleaning, `10` test articles match training text. Re-scoring on the other `7,590` articles preserves the test ranking and changes macro-F1 by at most `0.000146`. A post-run audit also found `17` duplicate text groups crossing CV fold boundaries. The published CV scores use the original stratified folds.
+
+### 3. Configuring Experiments via YAML
+
+| File and key | Settings used or available |
+|---|---|
+| [`text.yaml`](configs/text.yaml) `data.train_size`, `data.test_size`, `smoke.data` | Report uses `20000` / `null` (all official test rows). Smoke uses `400` / `200`. |
+| `text.yaml` `cleaning.*` | Switch entity repair, HTML tag stripping, backslash normalization, possessive repair, and wire-tag removal. |
+| [`text_tfidf.yaml`](configs/text_tfidf.yaml) `tfidf.*`, `grid` | Unigrams `[1, 1]` or unigrams plus bigrams `[1, 2]`, English stopwords on or off, `min_df = 2`, `max_df = 0.95`, and sublinear term frequency. |
+| [`text_embeddings.yaml`](configs/text_embeddings.yaml) `embeddings.*`, `grid` | `sentence-transformers/all-MiniLM-L6-v2`, batch size `64`, maximum `256` tokens, device `auto`, and `float32` output without L2 normalization. |
+| Classifier grids in both files | Logistic Regression and Linear SVM search `C` in `{0.1, 1.0, 10.0}`. TF-IDF also supports Multinomial Naive Bayes with `alpha` in `{0.1, 0.5, 1.0}`. |
+
+The two grids produce **12 TF-IDF configurations and 2 MiniLM configurations**. Each configuration selects its hyperparameters by training CV. The official test table covers the **five** selected representation and classifier pairs.
+
+### 4. How to Reproduce Task 2
+
+#### Option A - Google Colab
+
+1. Open [Task 2 in Colab](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task2_text.ipynb). A CPU runtime is sufficient.
+2. In the owner settings, keep `TASK = "text"`, `REPO_REF = "v1.0-submission"`, `SEED = 42`, `CV_FOLDS = 5`, and `USE_FAKE_ENCODER = False`. Use `PROFILE = "report"` for the reported scores or `PROFILE = "smoke"` for a quick check. Smoke outputs use the `text_smoke` prefix.
+3. Select **Runtime > Restart session and run all** in a fresh runtime. The notebook clones the submission tag, installs its dependencies, and downloads both AG News files directly. The default report run can reuse validated arrays in `features/text/`. Set `FORCE_REEXTRACT = True` to measure a fresh embedding extraction.
+4. The final section writes `outputs_text.zip` in the cloned repository for the report profile. Set `DOWNLOAD_OUTPUTS = True` before running to download the ZIP automatically.
+
+#### Option B - Local JupyterLab
+
+Run these commands from the repository root:
+
+```bash
+python -m pip install jupyterlab numpy pandas scikit-learn matplotlib PyYAML pyarrow torch sentence-transformers
+python -m jupyterlab
+```
+
+Open [`notebooks/task2_text.ipynb`](notebooks/task2_text.ipynb), select the kernel for that environment, and run all cells. The notebook uses the local checkout. Start with the smoke profile to verify the environment.
+
+### 5. Headline Task 2 Results (`seed=42`, `20,000` Train / `7,600` Test)
+
+| Representation | Classifier | 5-Fold CV Macro-F1 | Test Macro-F1 | Test Accuracy |
+|---|---|---:|---:|---:|
+| **TF-IDF** | **Linear SVM** | **90.45%** | **89.66%** | **89.68%** |
+| TF-IDF | Multinomial Naive Bayes | 90.21% | 89.62% | 89.66% |
+| TF-IDF | Logistic Regression | 90.27% | 89.23% | 89.26% |
+| Frozen MiniLM | Linear SVM | 89.30% | 88.74% | 88.76% |
+| Frozen MiniLM | Logistic Regression | 89.04% | 88.55% | 88.57% |
+
+TF-IDF had higher test macro-F1 with both matched classifiers. TF-IDF + Linear SVM and TF-IDF + Naive Bayes were close, with a test macro-F1 gap of about `0.035` percentage points. Full MiniLM encoding took `819.08 s` on CPU in the first report run. Both MiniLM classifiers share those embeddings.
+
+See the [T2 report](reports/t2_text.md), [final results](reports/results/text.csv), [CV selection table](reports/results/text_cv_selection.csv), [overlap sensitivity results](reports/results/text_overlap_sensitivity.csv), and [feature file inventory](features/LINKS.md).
+
+---
+
 ## Task 3 — Image Classification (`EuroSAT RGB`) Architecture & Reproduction Guide
 
 Task 3 implements a complete, leakage-free **Traditional Machine Learning Pipeline for Satellite Imagery** on **EuroSAT RGB** (`27,000` Sentinel-2 `64×64` RGB tiles across `10` land-cover classes), comparing classical handcrafted gradient descriptors (**Dalal–Triggs `HOG`**) against frozen pretrained **CNN** (`ResNet-50`, `EfficientNet-B0`) and **Vision Transformer** (`ViT-B/16`) feature extractors paired with configurable scaling, `PCA`, and traditional classifiers (`LogisticRegression`, `LinearSVC`, `RBF-SVM`, `RandomForest`).
