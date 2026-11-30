@@ -1,15 +1,8 @@
 # T1 — Bank Marketing: pre-call deposit subscription prediction
 
-This section is intended for the team's combined PDF report.
-Results below come from the completed full-data Colab experiment archive supplied
-by the user. Peer review and the combined PDF remain pending.
-
-Template alignment: the unchanged `_template.ipynb` demo was executed locally
-with a headless plotting backend; its SHA-256 is recorded in
-`tabular_template_demo_validation.json`. T1 is derived from that template and
-sets `TASK`, `REPO_REF`, `SEED`, and `SUBSAMPLE` in section 1. The canonical
-sampling interface is `cfg["subsample"]`, applied to train only. Existing
-`data.train_size` configs are supported when the canonical key is absent.
+- **Owner:** Nguyễn Cáp Quốc Khánh (2452500)
+- **Notebook:** [`notebooks/task1_tabular.ipynb`](../notebooks/task1_tabular.ipynb)
+- **Config:** [`configs/tabular.yaml`](../configs/tabular.yaml)
 
 ## Dataset and task
 
@@ -82,6 +75,16 @@ standardised, PCA is influenced by their frequencies; retained variance does
 not mean retained predictive information. Imputation, encoding, scaling and PCA
 are fitted inside each training fold through an sklearn Pipeline.
 
+![Training class distribution](figures/tabular_eda_classes.png)
+
+![Values coded as unknown](figures/tabular_eda_missing.png)
+
+![Numeric feature distributions](figures/tabular_eda_numeric.png)
+
+![Numeric feature correlations](figures/tabular_eda_correlation.png)
+
+![Categorical feature distributions](figures/tabular_eda_categories.png)
+
 ## Experiments
 
 The main comparison crosses two scalers, three PCA choices and three models
@@ -139,24 +142,14 @@ holdout, calibration/threshold work and independent data would be appropriate
 extensions. We cannot establish that another team's preprocessing is different
 without seeing its work; this implementation documents its own rationale.
 
-The Colab experiment archive is now the primary source for results and feature
-files. Earlier local output is retained separately in the workspace under
-`tmp/t1-local-before-colab/` and is not included in the commit. The user's report
-of completed Run all is supported by the exported results; an executed notebook
-file with outputs has not been supplied. Peer approval, meeting evidence and
-final submission are not inferred from successful experiment execution.
-
-<!-- MEASURED_RESULTS -->
-
 ## Measured Google Colab results
 
-These are the primary results for report assembly. The user completed the Colab
-run and supplied `outputs_tabular.zip`; archive integrity, output completeness,
-array shapes, labels against the source CSV, and disjoint holdout predictor
-groups were checked locally. Provenance is recorded in
-`reports/results/tabular_colab_validation.json`. The executed notebook with
-rendered outputs was not supplied; the GitHub link alone does not preserve a
-runtime's execution outputs or identify the exact commit used by that runtime.
+The results below come from a full-data Google Colab run. A later fresh-runtime
+`Run all` on tag `v1.0-submission` (commit `d9a7dae`) reproduced the accuracy,
+precision, recall and F1 values of the main grid, the traditional-vs-MLP
+comparison and the ablations. Its outputs are saved in the notebook. Timings
+below are from the first run. Archive provenance is recorded in
+`reports/results/tabular_colab_validation.json`.
 
 The experiment orchestration took **19.14 minutes** (1148.5 seconds), covering EDA,
 18 traditional configurations, MLP, four ablations and feature export. This is
@@ -170,6 +163,8 @@ group split across library versions. Compare configurations within this run;
 do not compare scores from the two different holdouts as a controlled model
 comparison. Reproduce with the recorded versions and use the saved source row
 IDs to audit the exact partitions.
+
+![Training CV macro F1 by configuration](figures/tabular_cv_comparison.png)
 
 | ID | Model | Scaler | PCA | CV macro F1 | CV std | Test accuracy | Test macro F1 | Search s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -229,5 +224,8 @@ as diagnostic results; they do not retroactively replace the main-grid winner.
 
 Saved features have **57 columns**, shapes **(32953,57)** and **(8223,57)**,
 and are float32. Labels, CSV row IDs and the matching preprocessing config
-accompany them. Each file is below 50 MB. Peer review, the combined report PDF,
-and final verification against the team's submission tag remain pending.
+accompany them. Each file is below 50 MB.
+
+| Selected random forest (config 3) | MLP |
+|---|---|
+| ![RF confusion matrix](figures/tabular_cm_03.png) | ![MLP confusion matrix](figures/tabular_mlp_cm_01.png) |

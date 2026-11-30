@@ -1,11 +1,11 @@
 # T2 Text Classification — AG News (TF-IDF vs. Frozen MiniLM)
 
-- **Owner:** Quang (T2)
+- **Owner:** Nguyễn Minh Quang (2453052)
 - **Notebook:** [`notebooks/task2_text.ipynb`](../notebooks/task2_text.ipynb)
 - **Configs:** [`configs/text.yaml`](../configs/text.yaml), [`configs/text_tfidf.yaml`](../configs/text_tfidf.yaml), [`configs/text_embeddings.yaml`](../configs/text_embeddings.yaml)
 - **Modules:** [`modules/text/cleaning.py`](../modules/text/cleaning.py), [`modules/text/data.py`](../modules/text/data.py), [`modules/text/tfidf.py`](../modules/text/tfidf.py), [`modules/text/embeddings.py`](../modules/text/embeddings.py)
 - **Executed Colab Runtime:** Google Colab CPU (`Python 3.13.18`, `numpy 2.4.6`, `pandas 2.2.3`, `scikit-learn 1.6.1`, `torch 2.14.1+cpu`, `CPU only`)
-- **Verified Commit / Ref:** `b3d6ff9af8ee6de049fba25f7956dc9e7558109b` on the original Colab development ref `t2/test_colab` (now `t2/ag`) (a fresh-runtime run on the submission tag is pending after PR integration)
+- **Verified Commit / Ref:** timings and the first full run: `b3d6ff9` on `t2/test_colab`. A fresh-runtime `Run all` on tag `v1.0-submission` (commit `d9a7dae`) reproduced the CV selection, test and overlap metrics; it reused the committed MiniLM embeddings after cache validation.
 
 ---
 
@@ -191,10 +191,10 @@ After cleaning, `10 / 7,600` (`0.13%`) test texts match an exact cleaned text in
 - **Subsampled training split:** Training used `20,000 / 120,000` stratified rows (`seed = 42`) to keep CPU MiniLM extraction well within Colab's 30-minute runtime target; full `120,000`-row scaling was not run.
 - **Frozen encoder without fine-tuning:** `all-MiniLM-L6-v2` weights remained frozen; end-to-end transformer fine-tuning was excluded per team scope to avoid long GPU runs on free Colab.
 - **Residual `quot` token artifact:** Numeric entity repair fixed `#39;` and `#36;`, but bare `quot;` (missing `&`, e.g., `quot;`) remained unescaped (`1,560` occurrences in cleaned train top words). Because both TF-IDF and MiniLM received the same cleaned text, the comparison remains fair, though stripping bare `quot;` is a clean future improvement.
-- **CPU Colab execution & submission-tag re-run:** The verified report run executed on a Colab CPU runtime (`torch 2.14.1+cpu`, `t2/test_colab` at commit `b3d6ff9af8ee6de049fba25f7956dc9e7558109b`). Running on a GPU runtime substantially accelerates MiniLM encoding (`819.08 s` on CPU). A final `Runtime -> Restart session and run all` on the team's submission tag (`v1.0-submission` / `main`) remains pending after PR integration.
+- **CPU Colab execution:** Both runs used a Colab CPU runtime (`torch 2.14.1+cpu`). A GPU runtime would speed up MiniLM encoding (`819.08 s` on CPU).
 
 ### Reproducing the Report Run
 
 1. Open [`notebooks/task2_text.ipynb`](../notebooks/task2_text.ipynb) in Google Colab (CPU or T4 GPU runtime, no Drive mount required).
-2. Keep the default settings in Section 1 (`TASK = "text"`, `PROFILE = "report"`, `SEED = 42`, `CV_FOLDS = 5`, `USE_FAKE_ENCODER = False`, `REPO_REF = "t2/ag"` before merge or the submission tag after code freeze).
+2. Keep the default settings in Section 1 (`TASK = "text"`, `PROFILE = "report"`, `SEED = 42`, `CV_FOLDS = 5`, `USE_FAKE_ENCODER = False`, `REPO_REF = "v1.0-submission"`).
 3. Run **Runtime -> Restart session and run all** to download the AG News Parquet files, run EDA and the MiniLM preflight, extract and validate `features/text/ag_news_minilm_{train,test}.npy`, execute 14-config train-CV selection, evaluate the 5 selected models on the `7,600` test rows, and export [`results/text.csv`](results/text.csv), [`results/text_cv_selection.csv`](results/text_cv_selection.csv), [`results/text_overlap_sensitivity.csv`](results/text_overlap_sensitivity.csv), and the 9 PNG figures under `reports/figures/`.

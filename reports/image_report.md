@@ -1,6 +1,10 @@
 # T3 — EuroSAT RGB: Satellite Land-Use and Land-Cover Classification
 
-This section is prepared for the group's combined PDF report (`reports/report.pdf`). Every quantitative figure and metric reported below is sourced directly from `reports/results/image.csv`, `reports/results/image_ablation.csv`, `reports/results/image_eda_summary.json`, `reports/results/image_eda_rgb_stats.csv`, `reports/results/image_confused_pairs.csv`, and `features/image/manifest.json`.
+- **Owner:** Hoang Trong Huy Minh (2452743)
+- **Notebook:** [`notebooks/task3_image.ipynb`](../notebooks/task3_image.ipynb)
+- **Verification:** a fresh-runtime `Run all` on tag `v1.0-submission` (commit `d9a7dae`, Tesla T4) re-extracted the features; its CV macro-F1, test accuracy, precision, recall and F1 values were within `0.005` of the tables below.
+
+Tables and metrics below are sourced from `reports/results/image.csv`, `reports/results/image_ablation.csv`, `reports/results/image_eda_summary.json`, `reports/results/image_eda_rgb_stats.csv`, `reports/results/image_confused_pairs.csv`, and `features/image/manifest.json`.
 
 ---
 
@@ -37,6 +41,14 @@ A full-archive single-pass audit (`modules/image/eda.py` → `reports/results/im
 | `SeaLake` | 3,000 | 11.11 | 0.1892 ± 0.0975 | 0.2894 ± 0.1086 | 0.3511 ± 0.0702 |
 | **EuroSAT Overall** | **27,000** | **100.00** | **0.3438 ± 0.1489** | **0.3801 ± 0.1083** | **0.4072 ± 0.0923** |
 | *ImageNet-1K Reference* | — | — | *0.4850 ± 0.2290* | *0.4560 ± 0.2240* | *0.4060 ± 0.2250* |
+
+Per-class RGB statistics are computed on a random sample of 300 images per class (`seed = 42`).
+
+![Class distribution](figures/image_eda_classes.png)
+
+![Per-class RGB means against ImageNet statistics](figures/image_eda_rgb_channels.png)
+
+![Sample tiles per class](figures/image_eda_samples.png)
 
 ### 2.2 Spectral Domain Shift & Preprocessing Implications
 As shown in `reports/figures/image_eda_rgb_channels.png`, EuroSAT exhibits substantially lower red/green reflectance (`[0.344, 0.380, 0.407]`) and roughly half the pixel standard deviation (`[0.149, 0.108, 0.092]`) of ImageNet-1K (`[0.485, 0.456, 0.406]` / `[0.229, 0.224, 0.225]`), driven by atmospheric Rayleigh scattering in the blue band and strong chlorophyll red-absorption in `Forest` (`R = 0.155`) and `Pasture` (`R = 0.240`). Two concrete pipeline choices follow from EDA:
@@ -80,6 +92,8 @@ All 9 configurations below use `224 × 224` ImageNet-normalized inputs, `Standar
 | 8 | 3 | `ResNet-50` (`2048`) | `RandomForest` | `max_depth = 18` | 0.8967 | 0.8976 | 0.9005 | 90.13 | 57.0 |
 | 9 | 9 | `ViT-B/16` (`768`) | `RandomForest` | `max_depth = 18` | 0.8934 | 0.8906 | 0.8944 | 89.50 | 55.0 |
 
+![Backbone comparison across classifiers](figures/image_backbone_comparison.png)
+
 ### 4.2 Controlled Ablation Suite (`reports/results/image_ablation.csv`)
 Holding the train/test split and 5-fold CV partitions fixed, we evaluate three targeted ablation groups:
 
@@ -98,13 +112,15 @@ Holding the train/test split and 5-fold CV partitions fixed, we evaluate three t
 
 ---
 
+![Ablation summary](figures/image_ablation_summary.png)
+
 ## 5. Comparative Analysis and Scientific Discussion
 
 ### 5.1 Traditional Handcrafted Features (`HOG`) vs. Pretrained Deep Backbones
-Classical `HOG` descriptors achieve `59.01%` CV Macro-F1 (`61.11%` test accuracy after `PCA(90%)` compresses `1,764 → 344` dimensions, nudging test Macro-F1 from `0.5907` to `0.5923` by discarding noisy high-frequency orientation bins). Per-class analysis shows `HOG` performs strongly where edge density alone is diagnostic — **`SeaLake` (`0.938` F1)** via near-zero water gradients, **`Forest` (`0.776` F1)** via uniform canopy micro-texture, and **`Residential` (`0.690` F1)** via orthogonal street grids — but collapses on spectrally defined vegetation classes (**`Pasture` `0.330` F1**, **`PermanentCrop` `0.340` F1**, **`HerbaceousVegetation` `0.458` F1**) because luminance gradients discard RGB color ratios. Pretrained neural representations surpass `HOG` by **`+37.9` Macro-F1 percentage points**.
+Classical `HOG` descriptors achieve `59.01%` CV Macro-F1 (`61.11%` test accuracy after `PCA(90%)` compresses `1,764 → 344` dimensions, nudging test Macro-F1 from `0.5907` to `0.5923` by discarding noisy high-frequency orientation bins). Per-class analysis shows `HOG` performs strongly where edge density alone is diagnostic — **`SeaLake`** via near-zero water gradients, **`Forest`** via uniform canopy micro-texture, and **`Residential`** via orthogonal street grids — but collapses on spectrally defined vegetation classes (**`Pasture`**, **`PermanentCrop`**, **`HerbaceousVegetation`**) because luminance gradients discard RGB color ratios. Pretrained neural representations surpass `HOG` by **`+37.9` Macro-F1 percentage points**.
 
 ### 5.2 Backbone Comparison: `ViT-B/16` vs. `EfficientNet-B0` vs. `ResNet-50`
-Across linear classifiers (`reports/figures/image_backbone_comparison.png`), **`ViT-B/16` (`96.43% ± 0.31%` CV / `96.76%` test accuracy)** outperforms both **`EfficientNet-B0` (`95.91% ± 0.21%` CV)** and **`ResNet-50` (`95.82% ± 0.19%` CV)** by more than `2σ` across folds while producing the most compact embedding (`768-d`):
+Across linear classifiers (`reports/figures/image_backbone_comparison.png`), **`ViT-B/16` (`96.43%` CV / `96.76%` test accuracy)** outperforms both **`EfficientNet-B0` (`95.91%` CV)** and **`ResNet-50` (`95.82%` CV)** while producing the most compact embedding (`768-d`):
 - **Why `ViT-B/16` wins with linear and kernel classifiers:** Satellite land-use classification often depends on *scene-wide spatial relationships* (e.g., distinguishing a `River` meandering across vegetation from a `Highway` bordered by urban structures, or gauging field-boundary regularity across an entire `640 m × 640 m` tile). `ViT-B/16` applies global multi-head self-attention from Layer 1 across all `196` patches, whereas CNNs aggregate global context only at final pooling.
 - **Why `RandomForest` reverses the backbone ranking (`EfficientNet-B0` `90.70%` > `ResNet-50` `89.67%` > `ViT-B/16` `89.34%`):** Convolutional channels after ReLU/SiLU activations act as localized texture detectors whose individual coordinates carry standalone threshold signal for axis-aligned decision trees. By contrast, Transformer LayerNorm + residual projections encode semantic classes along *oblique linear directions* across all `768` dimensions simultaneously — making regularized linear models (`96.76%`) and isotropic RBF kernels (`97.28%`) vastly better matched to `ViT` geometry than coordinate-wise tree splits.
 
@@ -113,10 +129,24 @@ Feeding native `64 × 64` patches directly into `EfficientNet-B0` yields `91.05%
 
 ### 5.4 Scaling (`feature_range`), `PCA` Compression, and Nonlinear `RBF-SVM`
 - **Scaler & `feature_range` effect:** Comparing `MinMaxScaler([0, 1])` vs. `MinMaxScaler([-1, 1])` demonstrates why `feature_range` matters for gradient-based linear classifiers: shifting zero-centered `ViT-B/16` embeddings into strictly positive `[0, 1]` coordinates slows L-BFGS convergence by `3.1×` (`36.6s` vs. `11.8s`) and lowers test Macro-F1 (`0.9623` vs. `0.9656`), whereas symmetric `[-1, 1]` scaling matches `StandardScaler` (`0.9663` test Macro-F1). Notably, enforcing strict L-BFGS convergence (`tol = 1e-4`) proved essential under `MinMaxScaler`, as compressed feature variance (`std ≈ 0.15`) causes looser tolerances (`1e-3`) to terminate prematurely.
-- **`PCA` + `RBF-SVM` synergy (Best Overall System):** `PCA(90%)` and `PCA(95%)` compress `768-d` `ViT-B/16` embeddings to **`290` (`62.2%` reduction)** and **`423` (`44.9%` reduction)** orthogonal components while preserving `96.07%` and `96.23%` linear CV Macro-F1. Projecting onto the denoised `423-d` `PCA(95%)` subspace makes nonlinear **`RBF-SVM` (`C = 5.0`)** fast and decisively superior to every linear model, reaching **`96.80% ± 0.23%` CV Macro-F1** and **`97.28%` held-out test accuracy (`97.18%` test Macro-F1)** — cleanly bridging linear probing (`96.76%`) and published end-to-end fine-tuning (`~98.6%`). Furthermore, a `1-NN` cosine-similarity audit on `ViT-B/16` embeddings reaches only `90.59%` test accuracy (`median max train–test cosine similarity = 0.761`), confirming that `97.28%` reflects learned margin geometry rather than near-duplicate memorization.
+- **`PCA` + `RBF-SVM` synergy (Best Overall System):** `PCA(90%)` and `PCA(95%)` compress `768-d` `ViT-B/16` embeddings to **`290` (`62.2%` reduction)** and **`423` (`44.9%` reduction)** orthogonal components while preserving `96.07%` and `96.23%` linear CV Macro-F1. Projecting onto the denoised `423-d` `PCA(95%)` subspace makes nonlinear **`RBF-SVM` (`C = 5.0`)** fast and decisively superior to every linear model, reaching **`96.80%` CV Macro-F1** and **`97.28%` held-out test accuracy (`97.18%` test Macro-F1)** — cleanly bridging linear probing (`96.76%`) and published end-to-end fine-tuning (`~98.6%`).
 
 ### 5.5 Qualitative Error Analysis & Methodological Limitations (`reports/figures/image_error_analysis.png`)
 Inspecting the `175` held-out test errors of the main-grid winner (`ViT-B/16 + LogisticRegression`, `96.76%` accuracy; `reports/results/image_confused_pairs.csv`) highlights three concrete domain limitations:
-1. ** Thin Linear Corridors (`Highway ↔ River`: `24` symmetric errors, `13.7%` of all errors):** Turbid brownish-gray rivers and multi-lane highways both appear as narrow `2–4` pixel ribbons cutting across vegetation at `10 m` ground sampling distance.
+1. **Thin Linear Corridors (`Highway ↔ River`: `24` symmetric errors, `13.7%` of all errors):** Turbid brownish-gray rivers and multi-lane highways both appear as narrow `2–4` pixel ribbons cutting across vegetation at `10 m` ground sampling distance.
 2. **Agricultural Phenology Overlap (`AnnualCrop ↔ PermanentCrop`: `21` errors, `12.0%`; `PermanentCrop ↔ HerbaceousVegetation`: `20` errors, `11.4%`):** Post-harvest orchards/vineyards and fallow cropland are visually ambiguous in 3-band RGB without Sentinel-2's Red-Edge and Near-Infrared (`NIR` Bands 8/8A) vegetation-index bands.
-3. **Dataset & Pipeline Scope Limitations:** Public EuroSAT JPEG filenames omit Sentinel-2 acquisition dates and swath coordinates, meaning standard stratified splitting cannot enforce geographic scene-level grouping across adjacent tiles. In addition, frozen ImageNet trunks are neither multispectral nor rotation-equivariant under $90^\circ$ aerial rotations. Incorporating $D_4$ rotational feature averaging or multispectral Sentinel-2 bands represents a direct avenue for future work.
+3. **Dataset & Pipeline Scope Limitations:** Public EuroSAT JPEG filenames omit Sentinel-2 acquisition dates and swath coordinates, meaning standard stratified splitting cannot enforce geographic scene-level grouping across adjacent tiles. In addition, frozen ImageNet trunks are neither multispectral nor rotation-equivariant under 90° aerial rotations. Incorporating D4 rotational feature averaging or multispectral Sentinel-2 bands represents a direct avenue for future work.
+
+Most frequent confusions of the same model (`reports/results/image_confused_pairs.csv`):
+
+| True class | Predicted class | Test images | Share of errors |
+|---|---|---:|---:|
+| PermanentCrop | HerbaceousVegetation | 14 | 8.0% |
+| Highway | River | 12 | 6.9% |
+| River | Highway | 12 | 6.9% |
+| AnnualCrop | PermanentCrop | 11 | 6.3% |
+| PermanentCrop | AnnualCrop | 10 | 5.7% |
+| Pasture | AnnualCrop | 7 | 4.0% |
+| Forest | HerbaceousVegetation | 6 | 3.4% |
+
+![Misclassified test tiles](figures/image_error_analysis.png)

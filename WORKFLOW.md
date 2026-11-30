@@ -179,8 +179,8 @@ model: {type: svm, params: {C: [0.1, 1, 10], kernel: [rbf, linear]}}
 
 ## 9. Open items
 
-- [ ] Datasets: each owner confirms or swaps the draft (§2)
-- [ ] Member full names, student IDs, emails
+- [x] Datasets: each owner confirms or swaps the draft (§2)
+- [x] Member full names, student IDs, emails
 
 Decided: course code CO3117 · submission 30 Nov 23:59 GMT+7 · contribution 100% each · 4 members (instructor approved) · all 3 tasks, one owner each · DL bonus on T1 only · handout PDF kept out of the repo.
 

@@ -28,9 +28,15 @@
 
 Each notebook installs any extra libraries, downloads its data from a public link and writes its results. No cloud drive mounting is needed.
 
+**Libraries:** Colab's preinstalled Python stack (NumPy, pandas, scikit-learn, Matplotlib, PyYAML, PyTorch, torchvision, Pillow). The text notebook also installs `sentence-transformers` and `pyarrow`.
+
+**Data downloads (automatic):** [UCI Bank Marketing](https://archive.ics.uci.edu/static/public/222/bank+marketing.zip), AG News [train](https://huggingface.co/datasets/fancyzhx/ag_news/resolve/main/data/train-00000-of-00001.parquet) and [test](https://huggingface.co/datasets/fancyzhx/ag_news/resolve/main/data/test-00000-of-00001.parquet), [EuroSAT RGB](https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip).
+
+**Runtimes:** T1 and T2 run on CPU; use a T4 GPU for T3. Feature files are listed in [features/LINKS.md](features/LINKS.md).
+
 | Task | Dataset | Notebook | Colab link |
 |---|---|---|---|
-| T1 Tabular | UCI Bank Marketing (keep; Colab results verified) | [task1_tabular.ipynb](notebooks/task1_tabular.ipynb) | [Colab](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task1_tabular.ipynb) |
+| T1 Tabular | UCI Bank Marketing | [task1_tabular.ipynb](notebooks/task1_tabular.ipynb) | [Colab](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task1_tabular.ipynb) |
 | T2 Text | AG News | [notebooks/task2_text.ipynb](notebooks/task2_text.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task2_text.ipynb) |
 | T3 Image | EuroSAT RGB (`27,000` images, 10 classes) | [task3_image.ipynb](notebooks/task3_image.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task3_image.ipynb) |
 
@@ -45,7 +51,7 @@ reports/      figures, results, meeting minutes, contribution log, PDF report
 See [WORKFLOW.md](WORKFLOW.md) for the team plan.
 
 ## Report
-PDF report: TBD (task sections: [tabular](reports/tabular_report.md), [text](reports/t2_text.md), [image](reports/image_report.md))
+PDF report: [reports/report.pdf](reports/report.pdf) (task sections: [tabular](reports/tabular_report.md), [text](reports/t2_text.md), [image](reports/image_report.md))
 
 ### T1 local execution and review
 
@@ -66,11 +72,10 @@ The grouped T1 adapter preserves common runner output fields without changing
 `modules/common`. See [T1 report section](reports/tabular_report.md) and
 [T1 handoff / push instructions](reports/tabular_handoff.md).
 
-T1 primary artifacts are from the user-completed Colab run: experiment time
-19.14 minutes, scikit-learn 1.6.1, no subsampling. See
-[Colab evidence](reports/results/tabular_colab_validation.json). The executed
-notebook output file is not included; peer review and submission-tag verification
-remain pending.
+T1 primary artifacts are from a full-data Colab run (experiment time 19.14
+minutes, scikit-learn 1.6.1, no subsampling); see
+[Colab evidence](reports/results/tabular_colab_validation.json). A fresh run of
+the `v1.0-submission` code reproduced the metrics.
 
 ---
 

@@ -1,10 +1,6 @@
-# Datasets (draft, 28 Nov 2026)
+# Datasets
 
-Each owner **keeps or swaps** their draft by **Sat 28 Nov, 15:00** (GMT+7).
-
-The instructor leaves the choice to the team, and using the same dataset as another team is fine. The **preprocessing must be solid and must not duplicate another team's**, so treat the ideas below as a starting point and justify your own decisions.
-
-Figures below were checked on the downloaded files, except where marked "unverified". T1 has a user-supplied Colab experiment archive. See each task's section for its download and Colab verification status.
+The instructor leaves the choice to the team, and using the same dataset as another team is fine. The preprocessing must be solid and must not duplicate another team's.
 
 ## T1 Tabular — owner: Khanh
 
@@ -75,9 +71,3 @@ time was 19.14 minutes. Archive verification is documented in
 **Preprocessing ideas:** compare resize sizes (64, 128, 224); ImageNet normalisation; per-channel statistics in EDA.
 
 **Swap: Oxford-IIIT Pet** — https://thor.robots.ox.ac.uk/~vgg/data/pets/images.tar.gz. 37 breeds, about 7,400 images (unverified here). 792 MB and slow from the test machine. ImageNet already contains many dog and cat breeds, so results may be less informative.
-
-## How to confirm or swap
-1. Run the download in a fresh Colab runtime.
-2. Reply on the pull request with **keep** or **swap to …** and one or two reasons.
-3. If you pick something else, give the public link and show it meets the handout: T1 needs missing values and categorical columns; T2 several classes; T3 enough images and diversity.
-4. Update your section here and the table in the README.
