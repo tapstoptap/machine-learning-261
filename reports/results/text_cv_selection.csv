@@ -1,0 +1,15 @@
+representation,classifier,ngram_range,stop_words,cv_f1_macro,best_params,search_time_s,is_synthetic
+tfidf,svm,"[1, 2]","""english""",0.9045356359329976,"{""model__C"": 1.0}",34.7357,False
+tfidf,lr,"[1, 2]","""english""",0.9027141460640417,"{""model__C"": 1.0}",55.0761,False
+tfidf,svm,"[1, 2]",null,0.9022363346732727,"{""model__C"": 1.0}",51.7916,False
+tfidf,nb,"[1, 2]","""english""",0.9020832649332389,"{""model__alpha"": 0.5}",22.4482,False
+tfidf,svm,"[1, 1]","""english""",0.9013122479666936,"{""model__C"": 0.1}",18.3044,False
+tfidf,lr,"[1, 1]","""english""",0.8998680727846967,"{""model__C"": 1.0}",28.6805,False
+tfidf,lr,"[1, 2]",null,0.8984534073761246,"{""model__C"": 10.0}",82.2037,False
+tfidf,nb,"[1, 1]","""english""",0.8980409851124852,"{""model__alpha"": 0.5}",12.3036,False
+tfidf,svm,"[1, 1]",null,0.897870236911962,"{""model__C"": 0.1}",22.7808,False
+tfidf,nb,"[1, 1]",null,0.8974824800930914,"{""model__alpha"": 0.5}",12.9682,False
+tfidf,nb,"[1, 2]",null,0.8961992758120936,"{""model__alpha"": 0.1}",29.4086,False
+tfidf,lr,"[1, 1]",null,0.8959029917180074,"{""model__C"": 1.0}",35.8229,False
+minilm,svm,n/a,n/a,0.8929693246979596,"{""model__C"": 1.0}",52.0215,False
+minilm,lr,n/a,n/a,0.8903913463875834,"{""model__C"": 1.0}",24.2622,False

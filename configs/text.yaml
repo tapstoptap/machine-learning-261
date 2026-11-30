@@ -1,0 +1,27 @@
+# Shared T2 (AG News) data loading and text cleaning configuration.
+seed: 42
+cv: 5
+
+data:
+  dataset: ag_news
+  data_dir: data/ag_news
+  # Report profile: 20,000 stratified train rows (5,000/class) and all 7,600 test rows.
+  train_size: 20000
+  test_size: null
+
+cleaning:
+  enabled: true
+  repair_entities: true
+  strip_html_tags: true
+  fix_backslashes: true
+  fix_possessives: true
+  # Configurable wire-tag removal: (Reuters), (AP), (AFP), "Reuters -", "AP -", "AFP -".
+  strip_source_tags: true
+
+# Explicit smoke profile for fast local/Colab checks without modifying report defaults.
+smoke:
+  seed: 42
+  data:
+    data_dir: data/ag_news
+    train_size: 400
+    test_size: 200

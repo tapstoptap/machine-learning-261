@@ -1,0 +1,35 @@
+# TF-IDF pipeline settings for AG News (T2-03).
+# Combine with configs/text.yaml via modules.text.tfidf.merge_text_config().
+
+tfidf:
+  ngram_range: [1, 1]
+  stop_words: null
+  min_df: 2
+  max_df: 0.95
+  max_features: null
+  sublinear_tf: true
+
+model:
+  type: lr
+  params:
+    C: [0.1, 1.0, 10.0]
+
+# Experiment grid for modules.common.config.expand_grid():
+# Select on train CV (macro-F1) first; reserve report-profile test scoring for T2-05.
+grid:
+  tfidf.ngram_range:
+    - [1, 1]
+    - [1, 2]
+  tfidf.stop_words:
+    - null
+    - english
+  model:
+    - type: lr
+      params:
+        C: [0.1, 1.0, 10.0]
+    - type: svm
+      params:
+        C: [0.1, 1.0, 10.0]
+    - type: nb
+      params:
+        alpha: [0.1, 0.5, 1.0]
