@@ -1,0 +1,18 @@
+seed: 42
+cv: 5
+subsample: null
+data: {test_size: 0.2}
+imputer: {num: median, cat: most_frequent}
+preprocessing: {unknown: impute, pdays_flag: true}
+scaler: {type: standard}
+pca: {variance: null}
+model: {type: lr}
+grid:
+  scaler:
+    - {type: standard}
+    - {type: minmax, feature_range: [0, 1]}
+  pca.variance: [null, 0.90, 0.95]
+  model:
+    - {type: lr, class_weight: balanced, params: {C: [0.1, 1.0]}}
+    - {type: svm, class_weight: balanced, params: {C: [0.1, 1.0]}}
+    - {type: rf, class_weight: balanced, params: {max_depth: [8, 16]}}

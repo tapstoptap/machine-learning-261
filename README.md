@@ -13,7 +13,7 @@
 | Full name | Student ID | Email | Task |
 |---|---|---|---|
 | Phuc (TBD) | TBD | TBD | Lead, shared modules, report |
-| Khanh (TBD) | TBD | TBD | T1 Tabular |
+| Nguyễn Cáp Quốc Khánh | 2452500 | TBD | T1 Tabular |
 | Quang (TBD) | TBD | TBD | T2 Text |
 | Minh (TBD) | TBD | TBD | T3 Image |
 
@@ -30,7 +30,7 @@ Each notebook installs any extra libraries, downloads its data from a public lin
 
 | Task | Dataset | Notebook | Colab link |
 |---|---|---|---|
-| T1 Tabular | UCI Bank Marketing (draft) | TBD | TBD |
+| T1 Tabular | UCI Bank Marketing (keep; Colab results verified) | [task1_tabular.ipynb](notebooks/task1_tabular.ipynb) | [Colab (development branch)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t1/bank-marketing/notebooks/task1_tabular.ipynb) |
 | T2 Text | AG News (draft) | TBD | TBD |
 | T3 Image | EuroSAT RGB (draft) | TBD | TBD |
 
@@ -46,3 +46,28 @@ See [WORKFLOW.md](WORKFLOW.md) for the team plan.
 
 ## Report
 PDF report: TBD
+
+### T1 local execution and review
+
+Python 3.10+ with `numpy pandas scikit-learn matplotlib PyYAML threadpoolctl`
+(scikit-learn >=1.2). From the repository root:
+
+```bash
+python -m modules.tabular.experiments
+```
+
+The first command downloads UCI's nested archive automatically. For an existing
+CSV, add `--data /path/to/bank-additional-full.csv`; for a quick train-only
+subsample, add `--train-size 8000`. The default uses all training rows, 5-fold
+grouped stratified CV, 18 traditional configs, an MLP comparison and 4 ablations.
+The notebook follows `notebooks/_template.ipynb`: section 1 sets `TASK`,
+`REPO_REF` and `SUBSAMPLE`; `load_data` reads `cfg["subsample"]`.
+The grouped T1 adapter preserves common runner output fields without changing
+`modules/common`. See [T1 report section](reports/tabular_report.md) and
+[T1 handoff / push instructions](reports/tabular_handoff.md).
+
+T1 primary artifacts are from the user-completed Colab run: experiment time
+19.14 minutes, scikit-learn 1.6.1, no subsampling. See
+[Colab evidence](reports/results/tabular_colab_validation.json). The executed
+notebook output file is not included; peer review and submission-tag verification
+remain pending.
