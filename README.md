@@ -12,9 +12,9 @@
 ## Members
 | Full name | Student ID | Email | Task |
 |---|---|---|---|
-| Phuc (TBD) | TBD | TBD | Lead, shared modules, report |
-| Nguyễn Cáp Quốc Khánh | 2452500 | TBD | T1 Tabular |
-| Quang (TBD) | TBD | TBD | T2 Text |
+| Nguyen Minh Phuc | 2453005 | phuc.nguyen2453005@hcmut.edu.vn | Lead, shared modules, report |
+| Nguyễn Cáp Quốc Khánh | 2452500 | khanh.nguyen2962452500@hcmut.edu.vn | T1 Tabular |
+| Nguyễn Minh Quang | 2453052 | quang.nguyencomeng24@hcmut.edu.vn | T2 Text |
 | Hoang Trong Huy Minh | 2452743 | minh.hoangtrong1101@hcmut.edu.vn | T3 Image |
 
 ## Objectives
@@ -30,9 +30,9 @@ Each notebook installs any extra libraries, downloads its data from a public lin
 
 | Task | Dataset | Notebook | Colab link |
 |---|---|---|---|
-| T1 Tabular | UCI Bank Marketing (keep; Colab results verified) | [task1_tabular.ipynb](notebooks/task1_tabular.ipynb) | [Colab (development branch)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t1/bank-marketing/notebooks/task1_tabular.ipynb) |
-| T2 Text | AG News | [notebooks/task2_text.ipynb](notebooks/task2_text.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t2/ag/notebooks/task2_text.ipynb) |
-| T3 Image | EuroSAT RGB (`27,000` images, 10 classes) | [task3_image.ipynb](notebooks/task3_image.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t3/eurosat/notebooks/task3_image.ipynb) |
+| T1 Tabular | UCI Bank Marketing (keep; Colab results verified) | [task1_tabular.ipynb](notebooks/task1_tabular.ipynb) | [Colab](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task1_tabular.ipynb) |
+| T2 Text | AG News | [notebooks/task2_text.ipynb](notebooks/task2_text.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task2_text.ipynb) |
+| T3 Image | EuroSAT RGB (`27,000` images, 10 classes) | [task3_image.ipynb](notebooks/task3_image.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task3_image.ipynb) |
 
 ## Project structure
 ```
@@ -168,7 +168,7 @@ All techniques and hyperparameters are switchable via [configs/image.yaml](confi
 ### 4. How to Reproduce Task 3
 
 #### Option A — Google Colab (`Runtime → Run all`, Recommended)
-1. Click the Colab badge: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/t3/eurosat/notebooks/task3_image.ipynb)
+1. Click the Colab badge: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task3_image.ipynb)
 2. Verify in the top-right corner (or `Runtime → Change runtime type`) that **`T4 GPU`** is attached. *(If reconnecting from an earlier CPU session, click `Runtime → Disconnect and delete runtime` first.)*
 3. Click **`Runtime → Run all`**.
    - Streams `EuroSAT_RGB.zip` (`94.66 MB`) directly from Zenodo (no Google Drive mount).
