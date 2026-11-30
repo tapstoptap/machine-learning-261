@@ -1,0 +1,186 @@
+{
+  "task": "image",
+  "dataset": "EuroSAT_RGB",
+  "files": {
+    "resnet50_r224_imagenet_train.npy": {
+      "split": "train",
+      "backbone": "resnet50",
+      "resize": 224,
+      "normalize": "imagenet",
+      "shape": [
+        21600,
+        2048
+      ],
+      "dtype": "float32",
+      "bytes": 176947328,
+      "rel_paths_sha256": "6d2807eb5e4a691a",
+      "extraction_time_s": 22.316,
+      "device": "cuda"
+    },
+    "resnet50_r224_imagenet_test.npy": {
+      "split": "test",
+      "backbone": "resnet50",
+      "resize": 224,
+      "normalize": "imagenet",
+      "shape": [
+        5400,
+        2048
+      ],
+      "dtype": "float32",
+      "bytes": 44236928,
+      "rel_paths_sha256": "5dab0f306f2e0922",
+      "extraction_time_s": 5.494,
+      "device": "cuda"
+    },
+    "efficientnet_b0_r224_imagenet_train.npy": {
+      "split": "train",
+      "backbone": "efficientnet_b0",
+      "resize": 224,
+      "normalize": "imagenet",
+      "shape": [
+        21600,
+        1280
+      ],
+      "dtype": "float32",
+      "bytes": 110592128,
+      "rel_paths_sha256": "6d2807eb5e4a691a",
+      "extraction_time_s": 12.826,
+      "device": "cuda"
+    },
+    "efficientnet_b0_r224_imagenet_test.npy": {
+      "split": "test",
+      "backbone": "efficientnet_b0",
+      "resize": 224,
+      "normalize": "imagenet",
+      "shape": [
+        5400,
+        1280
+      ],
+      "dtype": "float32",
+      "bytes": 27648128,
+      "rel_paths_sha256": "5dab0f306f2e0922",
+      "extraction_time_s": 3.199,
+      "device": "cuda"
+    },
+    "vit_b_16_r224_imagenet_train.npy": {
+      "split": "train",
+      "backbone": "vit_b_16",
+      "resize": 224,
+      "normalize": "imagenet",
+      "shape": [
+        21600,
+        768
+      ],
+      "dtype": "float32",
+      "bytes": 66355328,
+      "rel_paths_sha256": "6d2807eb5e4a691a",
+      "extraction_time_s": 60.454,
+      "device": "cuda"
+    },
+    "vit_b_16_r224_imagenet_test.npy": {
+      "split": "test",
+      "backbone": "vit_b_16",
+      "resize": 224,
+      "normalize": "imagenet",
+      "shape": [
+        5400,
+        768
+      ],
+      "dtype": "float32",
+      "bytes": 16588928,
+      "rel_paths_sha256": "5dab0f306f2e0922",
+      "extraction_time_s": 15.002,
+      "device": "cuda"
+    },
+    "hog_r64_none_train.npy": {
+      "split": "train",
+      "backbone": "hog",
+      "resize": 64,
+      "normalize": "none",
+      "shape": [
+        21600,
+        1764
+      ],
+      "dtype": "float32",
+      "bytes": 152409728,
+      "rel_paths_sha256": "6d2807eb5e4a691a",
+      "extraction_time_s": 14.075,
+      "device": "cuda"
+    },
+    "hog_r64_none_test.npy": {
+      "split": "test",
+      "backbone": "hog",
+      "resize": 64,
+      "normalize": "none",
+      "shape": [
+        5400,
+        1764
+      ],
+      "dtype": "float32",
+      "bytes": 38102528,
+      "rel_paths_sha256": "5dab0f306f2e0922",
+      "extraction_time_s": 3.106,
+      "device": "cuda"
+    },
+    "efficientnet_b0_r64_imagenet_train.npy": {
+      "split": "train",
+      "backbone": "efficientnet_b0",
+      "resize": 64,
+      "normalize": "imagenet",
+      "shape": [
+        21600,
+        1280
+      ],
+      "dtype": "float32",
+      "bytes": 110592128,
+      "rel_paths_sha256": "6d2807eb5e4a691a",
+      "extraction_time_s": 12.521,
+      "device": "cuda"
+    },
+    "efficientnet_b0_r64_imagenet_test.npy": {
+      "split": "test",
+      "backbone": "efficientnet_b0",
+      "resize": 64,
+      "normalize": "imagenet",
+      "shape": [
+        5400,
+        1280
+      ],
+      "dtype": "float32",
+      "bytes": 27648128,
+      "rel_paths_sha256": "5dab0f306f2e0922",
+      "extraction_time_s": 3.324,
+      "device": "cuda"
+    },
+    "efficientnet_b0_r128_imagenet_train.npy": {
+      "split": "train",
+      "backbone": "efficientnet_b0",
+      "resize": 128,
+      "normalize": "imagenet",
+      "shape": [
+        21600,
+        1280
+      ],
+      "dtype": "float32",
+      "bytes": 110592128,
+      "rel_paths_sha256": "6d2807eb5e4a691a",
+      "extraction_time_s": 8.475,
+      "device": "cuda"
+    },
+    "efficientnet_b0_r128_imagenet_test.npy": {
+      "split": "test",
+      "backbone": "efficientnet_b0",
+      "resize": 128,
+      "normalize": "imagenet",
+      "shape": [
+        5400,
+        1280
+      ],
+      "dtype": "float32",
+      "bytes": 27648128,
+      "rel_paths_sha256": "5dab0f306f2e0922",
+      "extraction_time_s": 2.139,
+      "device": "cuda"
+    }
+  }
+}

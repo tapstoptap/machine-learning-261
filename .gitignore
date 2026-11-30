@@ -219,9 +219,11 @@ __marimo__/
 
 # Assignment handout (kept out of the public repo)
 MLAssignment_ELv2.pdf
+assignment.pdf
 
-# Downloaded datasets and large feature files
+# Downloaded datasets and large feature files (>50 MB go to GitHub Releases)
 /data/
+features/image/*.npy
 
 # Notebook output bundles
 outputs_*.zip

@@ -57,19 +57,20 @@ time was 19.14 minutes. Archive verification is documented in
 
 ## T3 Image — owner: Minh
 
-**Draft: EuroSAT RGB**
-- Link: https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip (95 MB, one folder per class)
-- 27,000 images, 10 classes with 2,000 to 3,000 each; a 1-in-20 sample is all 64×64 RGB
+**Confirmed (KEEP): EuroSAT RGB**
+- Link: `https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip?download=1` (`94.66 MB`, one folder per class)
+- Full 27,000-image audit verified: **all 27,000 images are valid `64×64` `RGB`**, `0` corrupted files, `0` exact byte-level duplicates
+- 10 classes with 2,000 to 3,000 images each (`1.5:1` max/min imbalance ratio; `Pasture` = 2,000; `Highway`, `Industrial`, `PermanentCrop`, `River` = 2,500; `AnnualCrop`, `Forest`, `HerbaceousVegetation`, `Residential`, `SeaLake` = 3,000)
 
 **Why**
-- Small download and small images suit Colab.
-- Enough images and classes, with mild imbalance to report in EDA.
-- Satellite imagery differs from the natural photos the ImageNet backbones were trained on, so the backbone comparison has something to explain.
+- Small download (`94.66 MB`) and compact `64×64` tiles run end-to-end well within Colab's 30-minute limit.
+- Enough images and classes, with mild `1.5:1` class imbalance motivating Macro-F1 alongside Accuracy/Weighted-F1.
+- Top-down Sentinel-2 satellite imagery exhibits genuine domain and spectral shift (`RGB` mean `[0.344, 0.380, 0.407]` vs. ImageNet `[0.485, 0.456, 0.406]`), unlike Oxford-IIIT Pet whose dog/cat breeds heavily overlap ImageNet-1K classes.
 
 **Handle**
-- No split in the zip: use the shared stratified split, seed 42.
-- Extract features on a GPU runtime. On CPU, subsample.
-- Zenodo took a few minutes from the test machine; check the speed in Colab.
+- No split in the zip: uses the shared stratified `80/20` split (`seed=42`: `21,600` train / `5,400` test).
+- Direct Zenodo download avoids `madm.dfki.de` mirror timeouts (note: Zenodo blocks bare `User-Agent: Mozilla/5.0`, handled in `modules/image/data.py`).
+- Extract features on a GPU runtime (or load cached `.npy` embeddings from GitHub Releases).
 
 **Preprocessing ideas:** compare resize sizes (64, 128, 224); ImageNet normalisation; per-channel statistics in EDA.
 
