@@ -46,36 +46,113 @@ configs/      experiment configs (YAML)
 notebooks/    Colab notebooks, one per task
 modules/      Python modules: common/, tabular/, text/, image/
 features/     extracted features and links to large files
-reports/      figures, results, meeting minutes, contribution log, PDF report
+reports/      figures, results, meeting minutes, contribution log, PDF report and its LaTeX source
 ```
 See [WORKFLOW.md](WORKFLOW.md) for the team plan.
 
 ## Report
 PDF report: [reports/report.pdf](reports/report.pdf) (task sections: [tabular](reports/tabular_report.md), [text](reports/t2_text.md), [image](reports/image_report.md))
 
-### T1 local execution and review
+To rebuild the PDF, install `markdown-it-py` and pdfLaTeX with `vntex`, then run `python reports/build_report.py`.
 
-Python 3.10+ with `numpy pandas scikit-learn matplotlib PyYAML threadpoolctl`
-(scikit-learn >=1.2). From the repository root:
+---
+
+## Task 1 — Tabular Classification (`UCI Bank Marketing`) Architecture & Reproduction Guide
+
+Task 1 predicts whether a bank client subscribes to a term deposit, using only information available **before** the call. It compares Logistic Regression, Linear SVM and Random Forest across two scalers and three PCA settings, then compares the best of these with a multilayer perceptron (MLP).
+
+### 1. Task 1 Directory & Module Structure
+
+```text
+configs/
+  tabular.yaml                # Seed, CV, imputers, scaler, PCA and model grid
+notebooks/
+  task1_tabular.ipynb         # Colab front-end from download and EDA to evaluation and export
+modules/tabular/
+  pipeline.py                 # Download, grouped split, cleaning, pipeline builder, feature export
+  eda.py                      # Training-set tables and figures
+  runner.py                   # Grid runner with grouped stratified cross-validation
+  experiments.py              # Main grid, MLP comparison, ablations and command-line entry point
+features/tabular/
+  X_train.npy, X_test.npy     # float32, 32,953 x 57 and 8,223 x 57
+  y_train.npy, y_test.npy     # Labels (0 = no, 1 = yes)
+  row_ids_train.npy, row_ids_test.npy  # Source CSV row IDs
+  manifest.json               # Shapes, sizes, target mapping and preprocessing config
+reports/
+  tabular_report.md           # Full Task 1 report
+  results/tabular*            # Metrics, per-fold CV scores, data audit and selected config
+  figures/tabular*.png        # EDA, comparison chart and confusion matrices
+```
+
+### 2. End-to-End Pipeline Flow & Leakage Safeguards
+
+```text
+UCI public zip (nested bank-additional.zip)
+  -> Drop 12 exact duplicate rows and the `duration` column
+  -> Grouped stratified split: 32,953 training / 8,223 test rows
+  -> Training-set EDA
+  -> Pipeline: clean -> impute -> scale / one-hot encode -> PCA (optional) -> classifier
+  -> 5-fold grouped stratified CV on training data, selected by macro-F1
+  -> 18 traditional configurations, then MLP and 4 ablations on the selected setup
+  -> Export CSVs, figures and the .npy features
+```
+
+- **Target leakage:** `duration` is only known after the call, so every experiment excludes it.
+- **Repeated inputs:** rows with identical predictors are kept in the same partition and the same CV fold.
+- **Fitted steps:** imputation, scaling, encoding and PCA are fitted inside each training fold. The test set is scored for reporting and never selects a configuration.
+- **Domain rules:** `pdays = 999` (not previously contacted) becomes `0` with a `previously_contacted` flag. Categorical `unknown` is either imputed or kept as its own category.
+
+### 3. Configuring Experiments via YAML
+
+All settings are in [configs/tabular.yaml](configs/tabular.yaml).
+
+| Key | Values | Description |
+|---|---|---|
+| `seed`, `cv` | `42`, `5` | Random seed and number of CV folds |
+| `subsample` | `null` or integer | Stratified subsample of the training rows |
+| `data.test_size` | `0.2` (must be `1/n`) | Size of the grouped test partition |
+| `imputer.num`, `imputer.cat` | `median`, `most_frequent` | scikit-learn imputation strategies |
+| `preprocessing.unknown` | `impute`, `category` | Handling of the `unknown` code |
+| `preprocessing.pdays_flag` | `true`, `false` | Add the previous-contact flag |
+| `scaler` | `standard`, or `minmax` with `feature_range` | Numeric scaling |
+| `pca.variance` | `null`, `0.90`, `0.95` | Preserved variance, or no PCA |
+| `model.type` | `lr`, `svm`, `rf`, `mlp` | Classifier |
+| `model.class_weight` | `null`, `balanced` | Class weighting for LR, SVM and RF |
+| `model.params` | lists of values | Hyperparameters searched by CV |
+
+### 4. How to Reproduce Task 1
+
+#### Option A - Google Colab
+
+1. Open [Task 1 in Colab](https://colab.research.google.com/github/tapstoptap/machine-learning-261/blob/v1.0-submission/notebooks/task1_tabular.ipynb). A CPU runtime is sufficient.
+2. Keep the default settings (`REPO_REF = "v1.0-submission"`, `SEED = 42`, `SUBSAMPLE = None`).
+3. Select **Runtime > Run all**. The notebook clones the submission tag and downloads the data from UCI. The experiment stage took `19.14` minutes in the first full run.
+4. Set `DOWNLOAD_OUTPUTS = True` to download `outputs_tabular.zip` automatically.
+
+#### Option B - Local command line (Python 3.10+)
+
+From the repository root:
 
 ```bash
+python -m pip install numpy pandas "scikit-learn>=1.2" matplotlib PyYAML threadpoolctl
 python -m modules.tabular.experiments
 ```
 
-The first command downloads UCI's nested archive automatically. For an existing
-CSV, add `--data /path/to/bank-additional-full.csv`; for a quick train-only
-subsample, add `--train-size 8000`. The default uses all training rows, 5-fold
-grouped stratified CV, 18 traditional configs, an MLP comparison and 4 ablations.
-The notebook follows `notebooks/_template.ipynb`: section 1 sets `TASK`,
-`REPO_REF` and `SUBSAMPLE`; `load_data` reads `cfg["subsample"]`.
-The grouped T1 adapter preserves common runner output fields without changing
-`modules/common`. See [T1 report section](reports/tabular_report.md) and
-[T1 handoff / push instructions](reports/tabular_handoff.md).
+A local run overwrites the files under `reports/` and `features/tabular/`; pass `--out-dir tmp/run/reports` to write elsewhere. Other options: `--data /path/to/bank-additional-full.csv` to skip the download, `--train-size 8000` for a quick subsample, `--no-ablations`, and `--n-jobs`. Different scikit-learn versions can produce a different split; the reported run used `1.6.1`.
 
-T1 primary artifacts are from a full-data Colab run (experiment time 19.14
-minutes, scikit-learn 1.6.1, no subsampling); see
-[Colab evidence](reports/results/tabular_colab_validation.json). A fresh run of
-the `v1.0-submission` code reproduced the metrics.
+### 5. Headline Task 1 Results (`seed=42`, `32,953` Train / `8,223` Test)
+
+| Model (best configuration by CV) | 5-Fold CV Macro-F1 | Test Macro-F1 | Test Accuracy |
+|---|---:|---:|---:|
+| **Random Forest, StandardScaler, no PCA** | **71.40%** | **70.86%** | **87.07%** |
+| Logistic Regression, StandardScaler, no PCA | 67.66% | 66.75% | 82.99% |
+| Linear SVM, StandardScaler, no PCA | 67.61% | 66.68% | 82.91% |
+| MLP (64, 32) | 65.64% | 66.60% | 90.47% |
+| Majority-class baseline | - | 47.14% | 89.19% |
+
+The traditional models use balanced class weights and the MLP does not, so the MLP comparison is not fully matched. Accuracy is high for the majority baseline because only about `11%` of clients subscribe, which is why macro-F1 selects the model.
+
+See the [T1 report](reports/tabular_report.md), [main results](reports/results/tabular.csv), [model comparison](reports/results/tabular_comparison.csv), [ablations](reports/results/tabular_ablation.csv), [Colab export check](reports/results/tabular_colab_validation.json) and [feature file inventory](features/LINKS.md).
 
 ---
 
